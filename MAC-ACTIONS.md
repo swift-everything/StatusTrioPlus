@@ -15,7 +15,14 @@
 
 在 Xcode 的「设置 → Apple 账户」中登录，选择个人团队（Personal Team）。如钥匙串中还没有相应证书，在「管理证书」中点加号并选择 Apple Development。保留本机的签名私钥，无需导出或上传。
 
-在项目根目录运行 `bash scripts/build-personal-team.sh`。此脚本使用本机的 Command Line Tools、macOS 26.5 SDK 及已签名的 1.12.0 原版资源。如有多张证书，用 CODE_SIGN_IDENTITY 指定个人团队证书的 SHA-1 指纹。缺少证书会停止构建。生成的 `dist/Status Trio Personal.app` 供本机开发测试，未公证。脚本不安装或启动应用。
+先将[上游 1.12.0 正式版](https://github.com/lingyired/status-trio/releases/tag/v1.12.0)放在 `/Applications/StatusTrio.app`，或将 `STATUS_TRIO_LOCAL_BASE` 指向它的实际路径。使用原版资源的构建还需对应的上游标签。在项目根目录运行
+
+```sh
+git fetch https://github.com/lingyired/status-trio.git tag v1.12.0
+bash scripts/build-personal-team.sh
+```
+
+此脚本使用本机的 Command Line Tools、macOS 26.5 SDK 及已签名的 1.12.0 原版资源。如有多张证书，用 CODE_SIGN_IDENTITY 指定个人团队证书的 SHA-1 指纹。缺少证书会停止构建。生成的 `dist/Status Trio Personal.app` 供本机开发测试，未公证。脚本不安装或启动应用。
 
 应用标识为 `com.lingsmbp.StatusTrio.dev.personal-actions`，使用独立的偏好设置与电源助手。构建时校验应用、核心库和助手的 Apple 签名和团队。助手只接受同团队、指定标识的应用。该版本不会调用 Custom 版逐次请求管理员密码的脚本。
 
@@ -61,8 +68,6 @@
 在项目根目录运行 `bash scripts/build-mac-actions.sh`。输出位于 `dist/Status Trio Custom.app`。本地签名，关闭正式版更新，不包含特权电源助手。
 
 使用 Command Line Tools 时，脚本默认选用本机的 macOS 26.5 SDK，并复用 1.12.0 正式版中未改动的图标和移动设备电池组件。保留正式版及 Git 标签 v1.12.0。可通过 STATUS_TRIO_LOCAL_BASE 指向原版应用的另一份已签名副本。使用完整 Xcode 时按上游要求从源码构建组件。
-
-如果克隆时未包含上游标签，运行 `git fetch https://github.com/lingyired/status-trio.git tag v1.12.0`。
 
 ## 临时签名版的合盖不睡眠
 

@@ -46,7 +46,7 @@ The panel talks to the running service. It leaves your subscription YAML untouch
 
 ## Build locally
 
-The deployment target is macOS 13. Hardware controls depend on the device. For the source build, use full Xcode with Swift 6 and the macOS 26 SDK or later.
+The deployment target is macOS 13. Hardware controls depend on the device. For the source build, use full Xcode with Swift 6 and the macOS 26 SDK or later. The [mobile battery helper](docs/legal/third-party-licenses.md#rebuilding-and-replacing-the-bundled-runtime-libraries) also needs `autoconf`, `automake`, GNU `libtool` and `pkg-config` on your PATH.
 
 ```sh
 git clone -b plus https://github.com/swift-everything/StatusTrioPlus.git
