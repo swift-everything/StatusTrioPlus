@@ -46,7 +46,7 @@
 
 ## 本地构建
 
-最低部署目标为 macOS 13，硬件功能按机型提供。源码构建需要完整 Xcode、Swift 6 和 macOS 26 或更新版本的 SDK。构建[移动设备电池组件](docs/legal/third-party-licenses.md#rebuilding-and-replacing-the-bundled-runtime-libraries)还需要安装 `autoconf`、`automake`、GNU `libtool` 和 `pkg-config`。
+最低部署目标为 macOS 13，硬件功能按机型提供。源码构建需要完整 Xcode、Swift 6 和 macOS 26 或更新版本的 SDK。构建[移动设备电池组件](docs/legal/third-party-licenses.md#rebuilding-and-replacing-the-bundled-runtime-libraries)时，脚本通过 Homebrew 检查工具版本。请先运行 `brew install autoconf automake libtool pkg-config`。
 
 ```sh
 git clone -b plus https://github.com/swift-everything/StatusTrioPlus.git

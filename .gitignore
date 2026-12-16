@@ -33,3 +33,22 @@ ISSUE30-WORK-LEDGER.md
 # Harness-specific skill symlinks
 .claude/
 .alma-snapshots
+
+# Modified by SwiftEverything for Status Trio Plus.
+# Local signing material, environment overrides and personal exports
+*.p12
+*.pfx
+*.p8
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile
+*.keychain-db
+.env
+.env.*
+!.env.example
+/StatusTrio-*.json
+/StatusTrio-*.plist
+/StatusTrio-*.dmg
+/StatusTrio-*.zip
+*.app.backup/
