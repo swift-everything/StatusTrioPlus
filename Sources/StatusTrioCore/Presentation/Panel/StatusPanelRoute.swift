@@ -1,8 +1,10 @@
+// Modified by SwiftEverything for Status Trio Plus.
 enum StatusPanelRoute: Hashable, Sendable {
     case summary
     case battery
     case wifi
     case ethernet
+    case clash
     case inputSource
     /// A unified system-monitor detail page (CPU/GPU/RAM/Network/Disk).
     case hardwareDetail(HardwareDetailKind)

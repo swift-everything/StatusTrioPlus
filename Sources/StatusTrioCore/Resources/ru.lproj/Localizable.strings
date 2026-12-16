@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "Настройки…";
 "menu.quit" = "Завершить Status Trio";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "Панель состояния";
 "settings.tab.about" = "О программе";
 "settings.menuBar.title" = "Значок в строке меню";
+"settings.appIcon.middleIcon.notices" = "Кратко показывать изменения";
 "settings.appIcon.middleIcon.title" = "Центральный значок";
 "settings.appIcon.middleIcon.source" = "Центральный значок";
 "settings.appIcon.middleIcon.description" = "Выберите, что показывать в центре значка состояния. Одновременно отображается только один источник.";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "Подключено";
 "vpn.value.disconnected" = "Не подключено";
+"clash.rule" = "Правила";
+"clash.global" = "Глобально";
+"clash.direct" = "Напрямую";
+"clash.groupLimit" = "Максимум видимых групп";
+"clash.groups" = "Группы прокси";
+"clash.test" = "Измерить задержку";
+"clash.testAll" = "Проверить все";
+"clash.timeout" = "Тайм-аут";
+"clash.connections" = "Подключения";
+"clash.rules" = "Правила";
+"clash.providers" = "Поставщики прокси";
+"clash.update" = "Обновить";
+"clash.search" = "Поиск";
+"clash.empty" = "Нет результатов";
+"clash.close" = "Закрыть соединение";
+"clash.unavailable" = "Clash недоступен. Обновите данные.";
+"clash.failed" = "Изменение не подтверждено. Обновите данные.";
+"clash.useVerge" = "Переключите в Clash Verge.";
+"clash.open" = "Открыть Clash Verge";
+"clash.refresh" = "Обновить";
+"clash.builtIn" = "Встроенный";
 "vpn.subtitle.systemProxy" = "Системный прокси";
 "vpn.subtitle.connectedWithProxy" = "Подключено · прокси %@";
 "vpn.subtitle.proxyAutomatic" = "Автонастройка";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "Показывать «Быстрые действия» на панели состояния";
 "settings.keepAwake.showButton" = "Показывать в панели состояния";
 "settings.keepAwake.showNamed" = "Показывать «%@» в панели состояния";
+"settings.keepAwake.localAuthorization" = "При каждом включении macOS запрашивает права администратора. При выключении или выходе из приложения режим сна восстанавливается.";
 "settings.keepAwake.helper" = "Включить привилегированный помощник";
 "settings.keepAwake.helperReady" = "Привилегированный помощник готов.";
 "settings.keepAwake.helperHint" = "Включение «Не спать при закрытой крышке» (или управления режимом низкого энергопотребления) автоматически устанавливает помощник и запрашивает разрешение.";
@@ -1903,6 +1927,11 @@
 "settings.colors.primaryHint" = "Основной цвет: следует оформлению системы — белый в тёмном, чёрный в светлом.";
 
 "quickActions.personal.cleanKeyboard" = "Очистка клавиатуры";
+"quickActions.personal.disableTouch" = "Без касаний";
+"quickActions.personal.disableTouchHelp" = "Блокирует касания экрана до повторного нажатия, сна или выхода.";
+"quickActions.personal.logoLight" = "Логотип";
+"quickActions.personal.logoLightHelp" = "Щелчок включает и выключает подсветку логотипа. Правый щелчок регулирует яркость. Действует для всех пользователей.";
+"quickActions.personal.unlock" = "Разблокировать";
 "quickActions.personal.cleanKeyboardHelp" = "Блокирует ввод с клавиатуры. Нажмите плитку ещё раз, чтобы разблокировать.";
 "quickActions.personal.permission" = "Разрешите доступ в разделе «Универсальный доступ» в настройках системы и повторите попытку.";
 "quickActions.personal.interrupted" = "Система прервала действие.";

@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "Settings…";
 "menu.quit" = "Quit Status Trio";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "Status Panel";
 "settings.tab.about" = "About";
 "settings.menuBar.title" = "Menu Bar Icon";
+"settings.appIcon.middleIcon.notices" = "Briefly show changes";
 "settings.appIcon.middleIcon.title" = "Middle Icon";
 "settings.appIcon.middleIcon.source" = "Middle Icon";
 "settings.appIcon.middleIcon.description" = "Choose what the status icon shows in the middle. Only one source is shown at a time.";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "Connected";
 "vpn.value.disconnected" = "Not connected";
+"clash.rule" = "Rule";
+"clash.global" = "Global";
+"clash.direct" = "Direct";
+"clash.groupLimit" = "Maximum visible groups";
+"clash.groups" = "Proxy groups";
+"clash.test" = "Test latency";
+"clash.testAll" = "Test all";
+"clash.timeout" = "Timeout";
+"clash.connections" = "Connections";
+"clash.rules" = "Rules";
+"clash.providers" = "Proxy providers";
+"clash.update" = "Update";
+"clash.search" = "Search";
+"clash.empty" = "No results";
+"clash.close" = "Close connection";
+"clash.unavailable" = "Clash is unavailable. Refresh to retry.";
+"clash.failed" = "Could not confirm the change. Refresh to check.";
+"clash.useVerge" = "Use the switch in Clash Verge.";
+"clash.open" = "Open Clash Verge";
+"clash.refresh" = "Refresh";
+"clash.builtIn" = "Built-in";
 "vpn.subtitle.systemProxy" = "System proxy";
 "vpn.subtitle.connectedWithProxy" = "Connected · proxy %@";
 "vpn.subtitle.proxyAutomatic" = "Automatic configuration";
@@ -497,6 +520,7 @@
 "settings.keepAwake.showInPanel" = "Show “Quick Actions” in the status panel";
 "settings.keepAwake.showButton" = "Show in status panel";
 "settings.keepAwake.showNamed" = "Show “%@” in status panel";
+"settings.keepAwake.localAuthorization" = "macOS requests administrator approval when you start a closed-lid session. Turning it off or quitting restores sleep.";
 "settings.keepAwake.helper" = "Enable privileged helper";
 "settings.keepAwake.helperReady" = "Privileged helper is ready.";
 "settings.keepAwake.helperHint" = "Turning on “keep awake with lid closed” (or Low Power Mode control) installs and requests approval automatically.";
@@ -1902,6 +1926,11 @@
 "settings.colors.primaryHint" = "Primary: follows the system appearance - white in dark, black in light.";
 
 "quickActions.personal.cleanKeyboard" = "Key Clean";
+"quickActions.personal.disableTouch" = "Block Touch";
+"quickActions.personal.disableTouchHelp" = "Pause built-in display touches until you click again, sleep or quit.";
+"quickActions.personal.logoLight" = "Logo Light";
+"quickActions.personal.logoLightHelp" = "Click to toggle the lid light. Right-click to adjust brightness. Applies to all users.";
+"quickActions.personal.unlock" = "Unlock";
 "quickActions.personal.cleanKeyboardHelp" = "Block typing. Click this tile again to unlock.";
 "quickActions.personal.permission" = "Allow Accessibility access in System Settings, then try again.";
 "quickActions.personal.interrupted" = "System interrupted the action.";

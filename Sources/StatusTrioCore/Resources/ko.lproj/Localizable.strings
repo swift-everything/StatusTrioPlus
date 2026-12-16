@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "설정…";
 "menu.quit" = "Status Trio 종료";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "상태 패널";
 "settings.tab.about" = "정보";
 "settings.menuBar.title" = "메뉴 막대 아이콘";
+"settings.appIcon.middleIcon.notices" = "상태 변경 시 잠시 표시";
 "settings.appIcon.middleIcon.title" = "중앙 아이콘";
 "settings.appIcon.middleIcon.source" = "중앙 아이콘";
 "settings.appIcon.middleIcon.description" = "상태 아이콘 중앙에 표시할 내용을 선택합니다. 한 번에 하나의 소스만 표시됩니다.";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "연결됨";
 "vpn.value.disconnected" = "연결 안 됨";
+"clash.rule" = "규칙";
+"clash.global" = "전체";
+"clash.direct" = "직접";
+"clash.groupLimit" = "최대 표시 그룹 수";
+"clash.groups" = "프록시 그룹";
+"clash.test" = "지연 측정";
+"clash.testAll" = "전체 측정";
+"clash.timeout" = "시간 초과";
+"clash.connections" = "연결";
+"clash.rules" = "라우팅 규칙";
+"clash.providers" = "프록시 공급자";
+"clash.update" = "업데이트";
+"clash.search" = "검색";
+"clash.empty" = "결과 없음";
+"clash.close" = "연결 끊기";
+"clash.unavailable" = "Clash를 읽을 수 없습니다. 새로 고치세요.";
+"clash.failed" = "변경을 확인할 수 없습니다. 새로 고치세요.";
+"clash.useVerge" = "Clash Verge에서 전환하세요.";
+"clash.open" = "Clash Verge 열기";
+"clash.refresh" = "새로 고침";
+"clash.builtIn" = "내장";
 "vpn.subtitle.systemProxy" = "시스템 프록시";
 "vpn.subtitle.connectedWithProxy" = "연결됨 · 프록시 %@";
 "vpn.subtitle.proxyAutomatic" = "자동 구성";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "상태 패널에 ‘빠른 작업’ 표시";
 "settings.keepAwake.showButton" = "상태 패널에 표시";
 "settings.keepAwake.showNamed" = "상태 패널에 「%@」 표시";
+"settings.keepAwake.localAuthorization" = "켤 때마다 macOS에서 관리자 승인을 요청합니다. 끄거나 앱을 종료하면 잠자기가 복원됩니다.";
 "settings.keepAwake.helper" = "권한 도우미 활성화";
 "settings.keepAwake.helperReady" = "권한 도우미가 준비되었습니다.";
 "settings.keepAwake.helperHint" = "「덮개를 닫아도 잠자지 않기」(또는 저전력 모드 제어)를 켜면 자동으로 설치 및 승인을 요청합니다.";
@@ -1903,6 +1927,11 @@
 "settings.colors.primaryHint" = "기본 색상: 시스템 모양을 따르며, 다크에서는 흰색, 라이트에서는 검은색입니다.";
 
 "quickActions.personal.cleanKeyboard" = "키보드 청소";
+"quickActions.personal.disableTouch" = "터치 차단";
+"quickActions.personal.disableTouchHelp" = "다시 클릭하거나 잠자기 또는 종료할 때까지 내장 화면 터치를 차단합니다.";
+"quickActions.personal.logoLight" = "로고 조명";
+"quickActions.personal.logoLightHelp" = "클릭하여 로고 조명을 켜거나 끄고 우클릭하여 밝기를 조절합니다. 모든 사용자에게 적용됩니다.";
+"quickActions.personal.unlock" = "잠금 해제";
 "quickActions.personal.cleanKeyboardHelp" = "키보드 입력을 차단합니다. 이 타일을 다시 클릭하면 해제됩니다.";
 "quickActions.personal.permission" = "시스템 설정에서 손쉬운 사용 권한을 허용한 뒤 다시 시도하세요.";
 "quickActions.personal.interrupted" = "시스템이 작업을 중단했습니다.";

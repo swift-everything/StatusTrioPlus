@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 import Foundation
@@ -311,7 +312,12 @@ final class SleepControlController: ObservableObject {
 
     private let assertion: any DisplaySleepAsserting
     private let systemAssertion: any SystemSleepAsserting
-    private let client: any DisableSleepClienting
+    private let xpcClient: any DisableSleepClienting
+    private let localSession: LocalLidSession?
+    private var client: any LidSleepBackend {
+        if let localSession { return localSession }
+        return xpcClient
+    }
     private let helperReadiness: any HelperReadinessProviding
     private let ownership: any SleepOwnershipStoring
     private let clamshellDisplay: any ClamshellDisplayCoordinating
@@ -340,7 +346,7 @@ final class SleepControlController: ObservableObject {
     private var lidDisableAttempts = 0
     private var lidPendingRecovery = false {
         didSet {
-            guard lidPendingRecovery != oldValue, !isStopped else { return }
+            guard localSession == nil, lidPendingRecovery != oldValue, !isStopped else { return }
             helperReadiness.setBackgroundRecoveryNeeded(lidPendingRecovery)
         }
     }
@@ -395,6 +401,7 @@ final class SleepControlController: ObservableObject {
         assertion: any DisplaySleepAsserting = IOPMDisplaySleepAssertion(),
         systemAssertion: any SystemSleepAsserting = IOPMSystemSleepAssertion(),
         client: any DisableSleepClienting = XPCPrivilegedHighPowerClient(),
+        localSession: LocalLidSession? = nil,
         helperReadiness: any HelperReadinessProviding = SharedHelperReadiness(),
         ownership: any SleepOwnershipStoring = UserDefaultsSleepOwnershipStore(),
         clamshellDisplay: (any ClamshellDisplayCoordinating)? = nil,
@@ -411,7 +418,8 @@ final class SleepControlController: ObservableObject {
     ) {
         self.assertion = assertion
         self.systemAssertion = systemAssertion
-        self.client = client
+        self.xpcClient = client
+        self.localSession = localSession
         self.helperReadiness = helperReadiness
         self.ownership = ownership
         self.clamshellDisplay = clamshellDisplay ?? ClamshellDisplayCoordinator()
@@ -433,6 +441,13 @@ final class SleepControlController: ObservableObject {
     /// Why the lid toggle is unavailable, or `nil` when it can be turned on.
     var lidUnavailableReason: LidSleepUnavailableReason? {
         if isPreventingLidSleep { return nil }
+        if localSession != nil {
+            if !isOnExternalPower && (!allowsLidSleepOnBattery ||
+                (autoDisablesLidSleepOnLowBattery && batteryPercentage <= Self.lowBatteryThreshold)) {
+                return .requiresPower
+            }
+            return nil
+        }
         if !isHelperReady { return .helperUnavailable }
         switch helperCapability {
         case .needsUpdate: return .helperNeedsUpdate
@@ -457,6 +472,33 @@ final class SleepControlController: ObservableObject {
         guard !hasStarted, !isStopped else { return }
         hasStarted = true
         lidProtectionLost = false
+        if localSession == nil { observeHelperReadiness() }
+        observePowerChanges()
+        if ownership.ownsDisableSleep, !isHelperReady, localSession == nil { lidPendingRecovery = true }
+        clamshellDisplay.isEnabled = turnsOffBuiltinDisplayOnLidClose
+        clamshellDisplay.isLidSleepActive = isPreventingLidSleep
+        clamshellDisplay.start()
+        if localSession == nil {
+            probeHelperAndRecover()
+        } else if ownership.ownsDisableSleep {
+            checkInterruptedSession()
+        }
+    }
+
+    private func checkInterruptedSession() {
+        Task { [weak self] in
+            guard let self, let session = self.localSession,
+                  let active = try? await session.readDisableSleep(),
+                  !self.isStopped, !self.lidWorkerRunning, self.ownership.ownsDisableSleep,
+                  !session.hasToken, self.lidIntentGeneration == 0 else { return }
+            self.ownership.ownsDisableSleep = active
+            self.isPreventingLidSleep = active
+            self.desiredLidSleep = active
+            self.lidPendingRecovery = active
+        }
+    }
+
+    private func observeHelperReadiness() {
         readinessCancellable = helperReadiness.readinessPublisher
             .sink { [weak self] ready in
                 Task { @MainActor [weak self] in
@@ -473,6 +515,9 @@ final class SleepControlController: ObservableObject {
             guard let self, self.lidPendingRecovery, !self.lidWorkerRunning else { return }
             self.probeHelperAndRecover()
         }
+    }
+
+    private func observePowerChanges() {
         powerManagementNotifications.start { [weak self] in
             self?.scheduleLidStateVerification()
         }
@@ -486,11 +531,6 @@ final class SleepControlController: ObservableObject {
                 self.scheduleLidStateVerification(after: self.lidWakeVerificationDelay)
             }
         }
-        if ownership.ownsDisableSleep, !isHelperReady { lidPendingRecovery = true }
-        clamshellDisplay.isEnabled = turnsOffBuiltinDisplayOnLidClose
-        clamshellDisplay.isLidSleepActive = isPreventingLidSleep
-        clamshellDisplay.start()
-        probeHelperAndRecover()
     }
 
     /// Cancels timers and releases the local assertion. Does not touch
@@ -498,7 +538,7 @@ final class SleepControlController: ObservableObject {
     func stop() {
         guard !isStopped else { return }
         isStopped = true
-        if lidPendingRecovery { helperReadiness.setBackgroundRecoveryNeeded(false) }
+        if localSession == nil, lidPendingRecovery { helperReadiness.setBackgroundRecoveryNeeded(false) }
         readinessCancellable?.cancel()
         readinessCancellable = nil
         recoveryProbeCancellable?.cancel()
@@ -547,8 +587,7 @@ final class SleepControlController: ObservableObject {
             isPreventingLidSleep = false
             return
         }
-        guard helperReadiness.isReady, helperCapability.supportsDisableSleep,
-              helperCapability != .needsUpdate else { return }
+        guard localSession != nil || (helperReadiness.isReady && helperCapability.supportsDisableSleep) else { return }
         let observed = try? await client.setDisableSleep(false)
         if observed == false {
             ownership.ownsDisableSleep = false
@@ -675,7 +714,13 @@ final class SleepControlController: ObservableObject {
         guard !isStopped else { return }
         // Re-fetch the helper's state on every user click so it never acts on a
         // stale readiness/external value.
-        helperReadiness.refreshStatus()
+        if localSession == nil { helperReadiness.refreshStatus() }
+        if !enabled, let localSession, !localSession.hasToken,
+           ownership.ownsDisableSleep, isPreventingLidSleep, !lidWorkerRunning {
+            do {
+                try localSession.restoreAfterInterruption()
+            } catch { return }
+        }
         if enabled {
             guard canEnableLidSleep else { return }
         }
@@ -830,7 +875,7 @@ final class SleepControlController: ObservableObject {
         // `.undetected`/`.detecting` states are optimistic, so a version
         // handshake may still be running; wait for the existing probe (bounded)
         // instead of firing a request that a cold daemon cannot answer (#383).
-        if helperCapability == .undetected || helperCapability == .detecting {
+        if localSession == nil, helperCapability == .undetected || helperCapability == .detecting {
             _ = await helperReadiness.verifyForUse()
         }
         guard generation == lidIntentGeneration, !isStopped else {
@@ -885,7 +930,7 @@ final class SleepControlController: ObservableObject {
                     return .superseded
                 }
                 guard desiredLidSleep else { return .superseded }
-                let transient = Self.isTransientHelperFailure(error)
+                let transient = localSession == nil && Self.isTransientHelperFailure(error)
                 let (code, detail) = Self.diagnostic(for: error)
                 // Only a missing helper (XPC timeout / not yet up) is worth
                 // retrying. A daemon-side rejection is a real read failure.
@@ -981,6 +1026,11 @@ final class SleepControlController: ObservableObject {
         guard desiredLidSleep, !isStopped, canEnableLidSleep else {
             return .blockedByPolicy
         }
+        if !current, localSession != nil {
+            lidSleepExternalState = nil
+            lidForeignActive = false
+            lidExternalOwnerNames = []
+        }
         if current {
             if ownership.ownsDisableSleep {
                 isPreventingLidSleep = true
@@ -1005,6 +1055,17 @@ final class SleepControlController: ObservableObject {
         do {
             observed = try await client.setDisableSleep(true)
             writeAnswered = true
+        } catch let failure as LocalLidSession.Failure {
+            lidInFlightWrite = false
+            ownership.ownsDisableSleep = false
+            lidPendingRecovery = false
+            switch failure {
+            case .cancelled: clearLidErrorMessageIfOwned()
+            case .external: lidSleepExternalState = .managedExternally
+            case .unavailable, .unconfirmed:
+                lidSleepExternalState = .stateUnreadable
+            }
+            return .failed
         } catch {
             writeError = error
             observed = nil
@@ -1233,6 +1294,13 @@ final class SleepControlController: ObservableObject {
 
     private func handleExternalLidReset() {
         guard !isStopped, desiredLidSleep, isPreventingLidSleep else { return }
+        if let localSession {
+            // A power event must never cause a new administrator prompt.
+            localSession.release()
+            ownership.ownsDisableSleep = false
+            markLidProtectionLost()
+            return
+        }
         lidSleepLogger.notice(
             "SleepDisabled was changed externally; re-asserting the active lid-sleep session"
         )
@@ -1334,7 +1402,7 @@ final class SleepControlController: ObservableObject {
         Task { [weak self] in
             guard let self else { return }
             do {
-                let version = try await self.client.protocolVersion()
+                let version = try await self.xpcClient.protocolVersion()
                 guard !self.isStopped else { return }
                 self.helperCapability =
                     version < PowerHelperProtocolVersion.disableSleep ? .needsUpdate : .available

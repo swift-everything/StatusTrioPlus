@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import SwiftUI
 
@@ -20,6 +21,13 @@ struct MiddleIconSettingsGroup: View {
     var body: some View {
         SettingsGroup(showsGroupTitle ? localization.string(.settingsMiddleIconTitle) : nil) {
             sourcePicker
+            if editor.showsSharedAppearanceControls {
+                SettingsDivider(inset: SettingsMetrics.rowPaddingH)
+                centerNotices
+                if store.centerNoticeSources.contains(.customIcon), editor.connectionCenterSource != .customIcon {
+                    customIconEditRow
+                }
+            }
             // The size scales every middle content (Wi-Fi, Bluetooth, input
             // source, numeric readings), so it lives with the source choice
             // rather than on the generic appearance tab.
@@ -78,6 +86,59 @@ struct MiddleIconSettingsGroup: View {
                 onChange: { applyCustomIcon($0) },
                 titleKey: .settingsMiddleIconCustomPicker
             )
+        }
+    }
+
+    private var centerNotices: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(localization.string(.settingsMiddleIconNotices)).fontWeight(.medium)
+                Spacer()
+                Picker(localization.string(.settingsMiddleIconNotices), selection: $store.centerNoticeSeconds) {
+                    ForEach(SettingsStore.centerNoticeRange, id: \.self) { n in
+                        Text(Duration.seconds(n).formatted(.units(allowed: [.seconds], width: .abbreviated))).tag(n)
+                    }
+                }
+                .labelsHidden().fixedSize()
+                .disabled(store.centerNoticeSources.isEmpty)
+                .accessibilityIdentifier("appIcon.centerNoticeSeconds")
+            }
+            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading),
+                                GridItem(.flexible(), alignment: .leading)], spacing: 10) {
+                ForEach(ConnectionCenterSource.allCases) { source in
+                    Toggle(noticeLabel(source), isOn: Binding(
+                        get: { store.centerNoticeSources.contains(source) },
+                        set: { enabled in
+                            if enabled { store.centerNoticeSources.insert(source) }
+                            else { store.centerNoticeSources.remove(source) }
+                        }
+                    ))
+                    .toggleStyle(.checkbox)
+                    .accessibilityIdentifier("appIcon.centerNotices.\(source.rawValue)")
+                }
+            }
+            HStack {
+                Toggle(localization.string(.settingsBluetoothVolumeColor), isOn: Binding(
+                    get: { !editor.bluetoothVolumeColor.isAutomatic },
+                    set: { editor.bluetoothVolumeColor = $0 ? .personalBlue : .automatic }
+                ))
+                .toggleStyle(.checkbox)
+                .accessibilityIdentifier("appIcon.bluetoothVolumeTint")
+                Spacer()
+                if !editor.bluetoothVolumeColor.isAutomatic {
+                    BluetoothVolumeColorRow(context: context)
+                }
+            }
+        }
+        .padding(.horizontal, SettingsMetrics.rowPaddingH)
+        .padding(.vertical, 12)
+    }
+
+    private func noticeLabel(_ source: ConnectionCenterSource) -> String {
+        switch source {
+        case .power: sourceLabel(source) + " ≥ 30 W"
+        case .hardwareMetric: sourceLabel(source) + " · CPU ≥ 80%"
+        default: sourceLabel(source)
         }
     }
 

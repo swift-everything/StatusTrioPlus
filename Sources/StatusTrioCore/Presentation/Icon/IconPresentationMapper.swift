@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 
 enum IconPresentationMapper {
@@ -282,7 +283,7 @@ enum IconPresentationMapper {
     /// shared centre-symbol size; characters and emoji use the value-text size
     /// (the same baseline as percentages) and keep the chosen face so the
     /// picker's font controls are honoured.
-    private static func customCenterState(_ icon: MenuBarIconSpec, scale: Double) -> CenterState? {
+    static func customCenterState(_ icon: MenuBarIconSpec, scale: Double) -> CenterState? {
         switch icon.source {
         case let .sfSymbol(name):
             return .symbol(IconSymbolState(
@@ -321,7 +322,7 @@ enum IconPresentationMapper {
         ))
     }
 
-    private static func networkState(snapshot: StatusSnapshot, options connectionOptions: ConnectionIconOptions) -> CenterState {
+    static func networkState(snapshot: StatusSnapshot, options connectionOptions: ConnectionIconOptions) -> CenterState {
         if snapshot.connection == .ethernet {
             if connectionOptions.showsWiFiIconForEthernet {
                 return wifiSymbol(variableValue: 1, color: .primary, scale: connectionOptions.wifiScale)

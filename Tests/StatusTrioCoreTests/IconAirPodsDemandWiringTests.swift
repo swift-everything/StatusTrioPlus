@@ -1,9 +1,36 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Combine
 import XCTest
 @testable import StatusTrioCore
 
 @MainActor
 final class IconAirPodsDemandWiringTests: XCTestCase {
+    func testConnectionNoticesOnlyClaimConnectionEvents() async {
+        let (settings, defaults) = makeSettings()
+        defer { defaults.removePersistentDomain(forName: defaultsSuiteName) }
+        settings.outerRingContent = .systemBattery
+        settings.connectionCenterSource = .network
+        settings.centerNoticeSources = [.inputSource, .bluetoothDevice]
+        let bluetooth = SpyBluetoothDemandSource()
+        bluetooth.setDevices([connectedAirPods])
+        var demandStates: [Bool] = []
+        let wiring = IconAirPodsDemandWiring(
+            settings: settings, bluetooth: bluetooth,
+            onBluetoothDemandChange: { demandStates.append($0) }
+        )
+        wiring.start()
+        defer { wiring.stop() }
+        await settle()
+        XCTAssertEqual(demandStates.last, true)
+        XCTAssertEqual(bluetooth.activationRequests, [IconSourceDemandBridge.batteryLevelsToken])
+        XCTAssertTrue(bluetooth.batteryRequests.isEmpty)
+        settings.centerNoticeSources.remove(.bluetoothDevice)
+        await settle()
+        XCTAssertEqual(demandStates.last, false)
+        XCTAssertEqual(bluetooth.activationReleases, [IconSourceDemandBridge.batteryLevelsToken])
+        XCTAssertTrue(bluetooth.batteryRequests.isEmpty)
+    }
+
     func testSelectingAirPodsRingClaimsActivationAndBackgroundBatteryRead() async {
         let (settings, defaults) = makeSettings()
         defer { defaults.removePersistentDomain(forName: defaultsSuiteName) }

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import CoreGraphics
 import CoreText
@@ -1297,8 +1298,24 @@ extension StatusIconRenderer {
                 regions: regions
             )
         }
-        if let center = scene.center, regions.contains(.center) {
-            drawSceneCenter(center, in: context, foreground: foreground, statusPalette: palette)
+        if regions.contains(.center) {
+            if let frame = scene.centerFrame {
+                for layer in frame.layers {
+                    context.saveGState()
+                    context.translateBy(x: centerAnchor.x, y: centerAnchor.y)
+                    context.scaleBy(x: layer.scale, y: layer.scale)
+                    context.translateBy(x: -centerAnchor.x, y: -centerAnchor.y)
+                    context.setAlpha(layer.opacity)
+                    // Composite each complete glyph once, including multi-path
+                    // primitives and input method artwork that sets its own alpha.
+                    context.beginTransparencyLayer(auxiliaryInfo: nil)
+                    drawSceneCenter(layer.glyph, in: context, foreground: foreground, statusPalette: palette)
+                    context.endTransparencyLayer()
+                    context.restoreGState()
+                }
+            } else if let center = scene.center {
+                drawSceneCenter(center, in: context, foreground: foreground, statusPalette: palette)
+            }
         }
         if let footer = scene.footer {
             drawSceneFooter(

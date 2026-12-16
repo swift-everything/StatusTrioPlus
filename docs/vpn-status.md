@@ -1,5 +1,7 @@
 # VPN row
 
+<!-- Modified by SwiftEverything for Status Trio Plus. -->
+
 The popup's VPN row reports whether traffic is being relayed: through a tunnel,
 through a system VPN service, or through the system-wide proxy. It is a popup
 row only — nothing in the menu bar or the Dock icon draws it, and it is not part
@@ -18,14 +20,18 @@ socket. `GET /configs` is read-only and reports `tun.enable` plus the concrete
 `tun.device`; when that device matches an active tunnel interface, the row is
 labelled **Clash Verge TUN**. This attribution requires no helper, root,
 Accessibility or Input Monitoring grant, and no secret on the local socket.
-If the socket is absent, the row falls back to **TUN**. The read is
-demand-driven while the VPN row is visible and is strictly read-only: Status
-Trio does not send `PATCH`, does not toggle the TUN, and does not edit
-Clash Verge's `verge.yaml`. Clash Verge 2.5.8 exposes its own TUN setting only
-through a Tauri-internal command, not a public external API; changing the file
-alone does not refresh its in-memory panel and is overwritten on quit. A TUN
-power control would need either upstream Clash Verge support or UI automation,
-so the row remains status-only for now.
+If the socket is absent, the row falls back to **TUN**. The standard build
+queries the socket only while the row is visible and keeps it read-only.
+
+The Personal build adds a Clash Verge detail page for the current user's
+local socket. The rule-mode summary follows the first visible selector.
+Individual connections can follow other rules. Traffic sampling runs only
+on the detail home page. Closing the popup clears connection data.
+Explicit actions can change the running mode and selected proxies, test
+latency, refresh supported providers or close one confirmed connection.
+Reloading a profile may reset runtime changes. System proxy and TUN toggles
+use the running Verge app's own menu via Accessibility. If unavailable,
+open Verge from the page header. Neither build edits Verge YAML files.
 
 A system VPN service leads with its service name and reads **Connected**. A
 bare tunnel that has no system service is labelled **TUN** (never **VPN**),

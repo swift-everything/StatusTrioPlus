@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import SwiftUI
 
@@ -13,6 +14,9 @@ struct PopoverSectionView: View {
             backgroundStyleGroup
             openAnimationGroup
             popupOrderGroup
+            if ClashOverview.isPersonal {
+                ClashGroupSettings(store: store)
+            }
             levelSliderGroup
             scrollDirectionGroup
             openBehaviorGroup
@@ -401,6 +405,91 @@ private struct PanelBackgroundStylePreview: View {
         case .solid:
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(Color(nsColor: .windowBackgroundColor))
+        }
+    }
+}
+
+struct ClashGroupSettings: View {
+    @ObservedObject var store: SettingsStore
+    @EnvironmentObject private var localization: Localization
+    @State private var overview: ClashOverview?
+    private var available: [String] { overview?.orderedGroups(store.clashGroupOrder) ?? [] }
+    @State private var loading = true
+    @State private var revision = 0
+    let client: ClashClient
+
+    init(store: SettingsStore, client: ClashClient = .init()) {
+        self.store = store
+        self.client = client
+    }
+
+    var body: some View {
+        let groups = available
+        return SettingsGroup("Clash Verge", titleHint: localization.string(.settingsReorderHint),
+                      revealID: "popover.group.clash") {
+            SettingsRow("list.number", tint: .blue, title: localization.string(.clashGroupLimit)) {
+                let upperBound = min(SettingsStore.clashGroupLimitRange.upperBound,
+                                     max(1, groups.count, store.clashGroupLimit))
+                Stepper(value: $store.clashGroupLimit, in: 1...upperBound) {
+                    Text(String(store.clashGroupLimit)).monospacedDigit()
+                }
+                .accessibilityLabel(localization.string(.clashGroupLimit))
+                .disabled(groups.isEmpty)
+                .fixedSize()
+            }
+            SettingsDivider()
+            SettingsCustomRow {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(localization.string(.clashGroups)).font(.headline)
+                        Spacer()
+                        if loading {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Button { revision += 1 } label: { Image(systemName: "arrow.clockwise") }
+                                .buttonStyle(.borderless)
+                                .accessibilityLabel(localization.string(.clashRefresh))
+                        }
+                    }
+                    if overview == nil && !loading {
+                        Text(localization.string(.clashUnavailable)).foregroundStyle(.secondary)
+                    } else if !groups.isEmpty {
+                        List {
+                            ForEach(Array(groups.enumerated()), id: \.element) { index, name in
+                                let shown = index < store.clashGroupLimit
+                                HStack(spacing: 8) {
+                                    Text(String(index + 1)).monospacedDigit()
+                                        .foregroundStyle(shown ? Color.accentColor : Color.secondary)
+                                        .frame(width: 24, alignment: .trailing)
+                                    Text(name).lineLimit(1).truncationMode(.middle).help(name)
+                                        .foregroundStyle(shown ? Color.primary : Color.secondary)
+                                    Spacer()
+                                    if shown {
+                                        Image(systemName: "eye.fill").foregroundStyle(Color.accentColor)
+                                    }
+                                    Image(systemName: "line.3.horizontal").foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 4)
+                                .contentShape(Rectangle())
+                            }
+                            .onMove { source, destination in
+                                store.moveClashGroups(groups, from: source, to: destination)
+                            }
+                        }
+                        .listStyle(.inset)
+                        .frame(height: min(CGFloat(groups.count) * 32 + 12, 180))
+                    } else if !loading {
+                        Text(localization.string(.clashEmpty)).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .task(id: revision) {
+            loading = true
+            let result = try? await client.overview()
+            guard !Task.isCancelled else { return }
+            overview = result
+            loading = false
         }
     }
 }

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import SwiftUI
 
 /// Why a quick-action tile cannot act right now. The short text fits inside a
@@ -68,7 +69,7 @@ struct QuickActionTilePresentation: Equatable {
             return controlsLowPowerMode
         case .highPowerMode:
             return highPowerMode.isSupported || highPowerMode.needsHelperUpdate
-        case .appearanceMode, .nightShift, .lockScreen, .screenSaver, .cleanScreen, .cleanKeyboard:
+        case .appearanceMode, .nightShift, .lockScreen, .screenSaver, .cleanScreen, .cleanKeyboard, .disableTouch, .logoLight:
             // Offered actions always render; when the private entry points are
             // missing the tile explains that the Mac cannot act instead of
             // silently disappearing from a user-arranged grid.
@@ -251,6 +252,15 @@ struct QuickActionTilePresentation: Equatable {
                 failed: sessionActions.lastError != nil,
                 localization: localization
             )
+        case .disableTouch, .logoLight:
+            return systemToggle(
+                action: action,
+                isOn: personal.isOn(action),
+                isSupported: action == .disableTouch ? personal.touchSupported : personal.logoEnabled != nil,
+                isApplying: action == .logoLight && personal.applyingLogo,
+                failed: false,
+                localization: localization
+            )
         case .cleanScreen:
             return systemToggle(
                 action: action,
@@ -261,7 +271,7 @@ struct QuickActionTilePresentation: Equatable {
                 localization: localization
             )
         case .cleanKeyboard:
-            guard personal.accessibilityGranted else {
+            guard personal.accessibilityGranted || personal.isOn(action) else {
                 return permissionNeeded(action: action, localization: localization)
             }
             return systemToggle(
@@ -553,12 +563,16 @@ struct QuickActionTilePresentation: Equatable {
         title: String,
         localization: Localization
     ) -> String {
+        if action.interaction == .instantToggle && action != .nightShift {
+            return title + "\n" + localization.string(action.descriptionKey)
+        }
         let hintKey: LocalizationKey
         switch action.interaction {
         case .timedToggle: hintKey = .quickActionsTileHelpTimed
         case .exclusivePowerMode: hintKey = .quickActionsTileHelpPowerMode
         case .appearanceToggle: hintKey = .quickActionsTileHelpAppearance
         case .instantToggle: hintKey = .quickActionsTileHelpNightShift
+        case .brightnessToggle: return title + "\n" + localization.string(action.descriptionKey)
         case .momentaryCommand: hintKey = .quickActionsTileHelpMomentary
         }
         return [

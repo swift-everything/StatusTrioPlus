@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by SwiftEverything for Status Trio Plus.
 set -euo pipefail
 
 APP="${1:-}"
@@ -8,13 +9,23 @@ if [[ -z "$APP" ]]; then
 fi
 CONTENTS="$APP/Contents"
 HELPER="$CONTENTS/Helpers/StatusTrioPowerHelper"
-PLIST="$CONTENTS/Library/LaunchDaemons/com.lingsmbp.StatusTrio.PowerHelper.plist"
 INFO="$CONTENTS/Info.plist"
 EXPECTED_MINOS="13.0"
 EXPECTED_LABEL="com.lingsmbp.StatusTrio.PowerHelper"
+PERSONAL_ID="com.lingsmbp.StatusTrio.dev.personal-actions"
+APP_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$INFO")"
+if [[ "$APP_ID" == "$PERSONAL_ID" ]]; then
+    EXPECTED_LABEL="$PERSONAL_ID.PowerHelper"
+    [[ ! -e "$CONTENTS/Library/LaunchDaemons/com.lingsmbp.StatusTrio.PowerHelper.plist" ]] || exit 1
+fi
+PLIST="$CONTENTS/Library/LaunchDaemons/$EXPECTED_LABEL.plist"
 
 INCLUDED="$(/usr/libexec/PlistBuddy -c 'Print :STIncludesPrivilegedHelper' "$INFO" 2>/dev/null || echo "false")"
 
+if [[ "$APP_ID" == "$PERSONAL_ID" && "$INCLUDED" != true ]]; then
+    echo "Personal build is missing its dedicated helper." >&2
+    exit 1
+fi
 if [[ "$INCLUDED" != "true" ]]; then
     # An App-Store-style build must ship neither the daemon nor its daemon plist,
     # or the bundle would contain a root LaunchDaemon it cannot run.
@@ -101,4 +112,15 @@ if ! strings -a "$HELPER" | grep -F -- 'anchor apple generic' > /dev/null; then
     exit 1
 fi
 
+if [[ "$BUNDLE_ID" == "$PERSONAL_ID" ]]; then
+    TEAM="$(codesign -dv --verbose=4 "$APP" 2>&1 | sed -n 's/^TeamIdentifier=//p')"
+    [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]] || exit 1
+    RULE="anchor apple generic and certificate leaf[subject.OU] = \"$TEAM\""
+    codesign --verify --deep --strict -R="$RULE and identifier \"$PERSONAL_ID\"" "$APP"
+    codesign --verify --strict -R="$RULE and identifier \"$EXPECTED_LABEL\"" "$HELPER"
+    for binary in "$HELPER" "$APP/Contents/Frameworks/libStatusTrioCore.dylib"; do
+        codesign --verify --strict -R="$RULE" "$binary"
+        strings -a "$binary" | grep -F -- "$EXPECTED_LABEL" > /dev/null
+    done
+fi
 echo "Privileged helper bundle verified: $HELPER_ARCHS"

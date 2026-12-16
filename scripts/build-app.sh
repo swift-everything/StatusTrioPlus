@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by SwiftEverything for Status Trio Plus.
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -104,6 +105,37 @@ if [[ "${SDK_VERSION%%.*}" -lt 26 ]]; then
 fi
 
 SWIFT_BUILD_ARGS=(build -c "$CONFIGURATION")
+PERSONAL_TEAM="${STATUS_TRIO_PERSONAL_TEAM:-0}"
+HELPER_LABEL="com.lingsmbp.StatusTrio.PowerHelper"
+if [[ "$PERSONAL_TEAM" == 1 ]]; then
+    [[ "$BUNDLE_ID" == com.lingsmbp.StatusTrio.dev.personal-actions &&
+       -n "$DEVELOPMENT_CODENAME" && "$PRIVILEGED_HELPER" == 1 &&
+       "$DISABLE_PRODUCTION_UPDATES" == 1 && "$TELEMETRY_PRODUCTION" == 0 &&
+       "$OPEN_APP" == no-open && "${CODE_SIGN_IDENTITY:-}" =~ ^[A-Fa-f0-9]{40}$ ]] || {
+        echo "Personal builds require an Apple Development identity and isolated local bundle." >&2
+        exit 2
+    }
+    HELPER_LABEL="$BUNDLE_ID.PowerHelper"
+    SWIFT_BUILD_ARGS+=(-Xswiftc -DSTATUS_TRIO_PERSONAL_TEAM)
+elif [[ "$PERSONAL_TEAM" != 0 || "$BUNDLE_ID" == com.lingsmbp.StatusTrio.dev.personal-actions ]]; then
+    echo "Invalid personal build configuration." >&2
+    exit 2
+fi
+# Local CLT builds lack actool and the Xcode toolchain used by the mobile
+# dependency cache. Only reuse unchanged resources from the signed 1.12.0 app.
+LOCAL_BASE="${STATUS_TRIO_LOCAL_BASE:-}"
+if [[ -n "$LOCAL_BASE" ]]; then
+    [[ "$UNIVERSAL_BUILD" == 0 && "$DISABLE_PRODUCTION_UPDATES" == 1 && "$OPEN_APP" == no-open &&
+       -n "$DEVELOPMENT_CODENAME" ]] || exit 2
+    if [[ "$PERSONAL_TEAM" != 1 ]]; then
+        [[ "$BUNDLE_ID" == com.lingsmbp.StatusTrio.dev.mac-actions && "$PRIVILEGED_HELPER" == 0 &&
+           "${CODE_SIGN_IDENTITY:--}" == "-" ]] || exit 2
+    fi
+    codesign --verify --deep --strict -R='anchor apple generic and identifier "com.lingsmbp.StatusTrio" and certificate leaf[subject.OU] = "HCB7JKMQ2F"' "$LOCAL_BASE"
+    [[ "$(plutil -extract CFBundleShortVersionString raw "$LOCAL_BASE/Contents/Info.plist")" == "1.12.0" ]] || exit 2
+    git diff --exit-code v1.12.0 -- Support/AppIcon.icon Support/MobileBatteryHelper Support/mobile-battery-dependencies.json scripts/build-mobile-battery-helper.sh
+    SWIFT_BUILD_ARGS+=(--sdk "${SDKROOT:?Set SDKROOT to the local macOS SDK}")
+fi
 if [[ "$UNIVERSAL_BUILD" == "1" ]]; then
     SWIFT_BUILD_ARGS+=(--arch arm64 --arch x86_64)
 fi
@@ -169,9 +201,13 @@ ditto "$SPARKLE_FRAMEWORK_SOURCE" "$CONTENTS/Frameworks/Sparkle.framework"
 # The mobile-device helper is built from exact upstream commits. Its runtime
 # dependency graph is packaged into the app so users do not need Homebrew.
 build_phase mobile-battery-total
-bash "$ROOT/scripts/build-mobile-battery-helper.sh"
+if [[ -n "$LOCAL_BASE" ]]; then
+    MOBILE_BATTERY_PACKAGE="$LOCAL_BASE/Contents"
+else
+    bash "$ROOT/scripts/build-mobile-battery-helper.sh"
+    MOBILE_BATTERY_PACKAGE="$ROOT/.build/mobile-battery/package"
+fi
 build_phase bundle-assembly-and-icon-assets
-MOBILE_BATTERY_PACKAGE="$ROOT/.build/mobile-battery/package"
 mkdir -p "$CONTENTS/Helpers" "$CONTENTS/Frameworks/MobileBattery" "$CONTENTS/Resources/MobileBatteryLicenses"
 ditto "$MOBILE_BATTERY_PACKAGE/Helpers/StatusTrioMobileBatteryHelper" "$CONTENTS/Helpers/StatusTrioMobileBatteryHelper"
 ditto "$MOBILE_BATTERY_PACKAGE/Frameworks/MobileBattery" "$CONTENTS/Frameworks/MobileBattery"
@@ -228,10 +264,14 @@ if [[ "$PRIVILEGED_HELPER" == "1" ]]; then
     xcrun vtool -set-build-version macos "$HELPER_MINOS" "$SDK_VERSION" -replace -output "$HELPER_VTMP" "$CONTENTS/Helpers/StatusTrioPowerHelper"
     mv "$HELPER_VTMP" "$CONTENTS/Helpers/StatusTrioPowerHelper"
     chmod +x "$CONTENTS/Helpers/StatusTrioPowerHelper"
-    cp "$ROOT/Support/StatusTrioPowerHelper.plist" \
-        "$CONTENTS/Library/LaunchDaemons/com.lingsmbp.StatusTrio.PowerHelper.plist"
-    /usr/libexec/PlistBuddy -c "Set :AssociatedBundleIdentifiers:0 $BUNDLE_ID" \
-        "$CONTENTS/Library/LaunchDaemons/com.lingsmbp.StatusTrio.PowerHelper.plist"
+    HELPER_PLIST="$CONTENTS/Library/LaunchDaemons/$HELPER_LABEL.plist"
+    cp "$ROOT/Support/StatusTrioPowerHelper.plist" "$HELPER_PLIST"
+    /usr/libexec/PlistBuddy -c "Set :AssociatedBundleIdentifiers:0 $BUNDLE_ID" "$HELPER_PLIST"
+    if [[ "$PERSONAL_TEAM" == 1 ]]; then
+        /usr/libexec/PlistBuddy -c "Set :Label $HELPER_LABEL" \
+            -c "Delete :MachServices:com.lingsmbp.StatusTrio.PowerHelper" \
+            -c "Add :MachServices:$HELPER_LABEL bool true" "$HELPER_PLIST"
+    fi
 fi
 
 cp "$ROOT/Support/Info.plist" "$CONTENTS/Info.plist"
@@ -332,12 +372,17 @@ ICON_WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/StatusTrio.XXXXXX")"
 trap 'build_timing_finish "$?"; rm -rf "$ICON_WORK_DIR"' EXIT
 ICON_PARTIAL_PLIST="$ICON_WORK_DIR/AppIcon.partial.plist"
 
-xcrun actool "$ICON_DOCUMENT" \
+if [[ -n "$LOCAL_BASE" ]]; then
+    cp "$LOCAL_BASE/Contents/Resources/"{Assets.car,AppIcon.icns} "$CONTENTS/Resources/"
+    ICON_PARTIAL_PLIST="$LOCAL_BASE/Contents/Info.plist"
+else
+    xcrun actool "$ICON_DOCUMENT" \
     --compile "$CONTENTS/Resources" \
     --platform macosx \
     --minimum-deployment-target "$ICON_DEPLOYMENT_TARGET" \
     --app-icon AppIcon \
     --output-partial-info-plist "$ICON_PARTIAL_PLIST" >/dev/null
+fi
 
 for icon_artifact in Assets.car AppIcon.icns; do
     if [[ ! -f "$CONTENTS/Resources/$icon_artifact" ]]; then
@@ -424,7 +469,11 @@ bash "$ROOT/scripts/verify-platform-version.sh" "$CONTENTS/Helpers/libAirPodsAud
 SIGNING_IDENTITY="${CODE_SIGN_IDENTITY:--}"
 SIGNING_ARGS=(--force --deep --sign "$SIGNING_IDENTITY")
 if [[ "$SIGNING_IDENTITY" != "-" ]]; then
-    SIGNING_ARGS+=(--options runtime --timestamp)
+    if [[ "$PERSONAL_TEAM" == 1 ]]; then
+        SIGNING_ARGS+=(--options runtime --timestamp=none)
+    else
+        SIGNING_ARGS+=(--options runtime --timestamp)
+    fi
     if [[ -n "${KEYCHAIN_PATH:-}" ]]; then
         SIGNING_ARGS+=(--keychain "$KEYCHAIN_PATH")
     fi
@@ -456,11 +505,20 @@ while IFS= read -r -d '' mobile_library; do
 done < <(find "$CONTENTS/Frameworks/MobileBattery" -maxdepth 1 -type f -name '*.dylib*' -print0)
 codesign "${SIGNING_ARGS[@]}" "$CONTENTS/Helpers/StatusTrioMobileBatteryHelper"
 if [[ "$PRIVILEGED_HELPER" == "1" ]]; then
-    codesign "${SIGNING_ARGS[@]}" "$CONTENTS/Helpers/StatusTrioPowerHelper"
+    if [[ "$PERSONAL_TEAM" == 1 ]]; then
+        codesign "${SIGNING_ARGS[@]}" --identifier "$HELPER_LABEL" "$CONTENTS/Helpers/StatusTrioPowerHelper"
+    else
+        codesign "${SIGNING_ARGS[@]}" "$CONTENTS/Helpers/StatusTrioPowerHelper"
+    fi
 fi
 codesign "${SIGNING_ARGS[@]}" "$CONTENTS/Helpers/libAirPodsAudioContext.dylib"
 codesign "${SIGNING_ARGS[@]}" --entitlements "$ROOT/Support/AirPodsHelper.entitlements" "$CONTENTS/Helpers/StatusTrioAirPodsHelper"
-codesign "${SIGNING_ARGS[@]}" --preserve-metadata=entitlements "$APP_DIR"
+if [[ "$PERSONAL_TEAM" == 1 ]]; then
+    # Nested executables have been signed individually. Keep their identifiers intact.
+    codesign --force --sign "$SIGNING_IDENTITY" --options runtime --timestamp=none "$APP_DIR"
+else
+    codesign "${SIGNING_ARGS[@]}" --preserve-metadata=entitlements "$APP_DIR"
+fi
 codesign --verify --deep --strict --verbose=2 "$APP_DIR"
 build_phase signed-bundle-contracts
 bash "$ROOT/scripts/verify-core-library-bundle.sh" "$APP_DIR" "$DECLARED_MINOS"

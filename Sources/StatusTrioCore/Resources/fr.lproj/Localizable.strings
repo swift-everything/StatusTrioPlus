@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "Réglages…";
 "menu.quit" = "Quitter Status Trio";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "Panneau d’état";
 "settings.tab.about" = "À propos";
 "settings.menuBar.title" = "Icône de la barre des menus";
+"settings.appIcon.middleIcon.notices" = "Afficher brièvement les changements";
 "settings.appIcon.middleIcon.title" = "Icône centrale";
 "settings.appIcon.middleIcon.source" = "Icône centrale";
 "settings.appIcon.middleIcon.description" = "Choisissez ce que l’icône d’état affiche au centre. Une seule source est affichée à la fois.";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "Connecté";
 "vpn.value.disconnected" = "Non connecté";
+"clash.rule" = "Règles";
+"clash.global" = "Global";
+"clash.direct" = "Direct";
+"clash.groupLimit" = "Nombre maximal de groupes affichés";
+"clash.groups" = "Groupes de proxys";
+"clash.test" = "Tester la latence";
+"clash.testAll" = "Tout tester";
+"clash.timeout" = "Délai dépassé";
+"clash.connections" = "Connexions";
+"clash.rules" = "Règles de routage";
+"clash.providers" = "Fournisseurs de proxys";
+"clash.update" = "Actualiser";
+"clash.search" = "Rechercher";
+"clash.empty" = "Aucun résultat";
+"clash.close" = "Fermer la connexion";
+"clash.unavailable" = "Clash indisponible. Réessayez.";
+"clash.failed" = "Modification non confirmée. Actualisez.";
+"clash.useVerge" = "Modifiez ce réglage dans Clash Verge.";
+"clash.open" = "Ouvrir Clash Verge";
+"clash.refresh" = "Recharger";
+"clash.builtIn" = "Intégré";
 "vpn.subtitle.systemProxy" = "Proxy système";
 "vpn.subtitle.connectedWithProxy" = "Connecté · proxy %@";
 "vpn.subtitle.proxyAutomatic" = "Configuration automatique";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "Afficher « Actions rapides » dans le panneau d’état";
 "settings.keepAwake.showButton" = "Afficher dans le panneau d’état";
 "settings.keepAwake.showNamed" = "Afficher « %@ » dans le panneau d’état";
+"settings.keepAwake.localAuthorization" = "macOS demande une autorisation administrateur à chaque activation. La désactivation ou la fermeture de l’app rétablit la veille.";
 "settings.keepAwake.helper" = "Activer l’assistant privilégié";
 "settings.keepAwake.helperReady" = "L’assistant privilégié est prêt.";
 "settings.keepAwake.helperHint" = "Activer « Garder éveillé capot fermé » (ou le contrôle du mode économie d’énergie) installe et demande l’autorisation automatiquement.";
@@ -1903,6 +1927,11 @@
 "settings.colors.primaryHint" = "Couleur principale : suit l'apparence du système — blanche en sombre, noire en clair.";
 
 "quickActions.personal.cleanKeyboard" = "Nettoyer le clavier";
+"quickActions.personal.disableTouch" = "Sans tactile";
+"quickActions.personal.disableTouchHelp" = "Bloque le tactile intégré jusqu’au prochain clic, à la veille ou à la fermeture.";
+"quickActions.personal.logoLight" = "Logo Apple";
+"quickActions.personal.logoLightHelp" = "Cliquez pour allumer ou éteindre le logo. Faites un clic droit pour régler la luminosité. Concerne tous les utilisateurs.";
+"quickActions.personal.unlock" = "Déverrouiller";
 "quickActions.personal.cleanKeyboardHelp" = "Bloque la saisie clavier. Cliquez à nouveau sur la tuile pour déverrouiller.";
 "quickActions.personal.permission" = "Autorisez l’accès Accessibilité dans Réglages Système, puis réessayez.";
 "quickActions.personal.interrupted" = "Le système a interrompu l’action.";

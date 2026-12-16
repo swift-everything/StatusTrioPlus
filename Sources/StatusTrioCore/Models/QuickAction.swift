@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 
 /// A stable identifier for one control in the status panel's Quick Actions grid.
@@ -20,6 +21,8 @@ enum QuickActionID: String, CaseIterable, Identifiable, Codable, Sendable {
     case screenSaver
     case cleanScreen
     case cleanKeyboard
+    case disableTouch
+    case logoLight
 
     var id: Self { self }
 
@@ -41,7 +44,7 @@ enum QuickActionID: String, CaseIterable, Identifiable, Codable, Sendable {
     /// unchecked by default, so an existing panel does not grow new tiles until
     /// the user asks for them.
     static let optionalOrder: [QuickActionID] = [
-        .appearanceMode, .nightShift, .lockScreen, .screenSaver, .cleanScreen, .cleanKeyboard
+        .appearanceMode, .nightShift, .lockScreen, .screenSaver, .cleanScreen, .cleanKeyboard, .disableTouch, .logoLight
     ]
 
     /// Every registered action in list order: defaults first, then optionals.
@@ -61,6 +64,8 @@ enum QuickActionID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .screenSaver: .quickActionsActionScreenSaver
         case .cleanScreen: .personalCleanScreen
         case .cleanKeyboard: .personalCleanKeyboard
+        case .disableTouch: .personalDisableTouch
+        case .logoLight: .personalLogoLight
         }
     }
 
@@ -78,6 +83,8 @@ enum QuickActionID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .screenSaver: .quickActionsActionScreenSaverShort
         case .cleanScreen: .personalCleanScreen
         case .cleanKeyboard: .personalCleanKeyboard
+        case .disableTouch: .personalDisableTouch
+        case .logoLight: .personalLogoLight
         }
     }
 
@@ -94,6 +101,8 @@ enum QuickActionID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .screenSaver: .quickActionsActionScreenSaverDescription
         case .cleanScreen: .personalCleanScreenHelp
         case .cleanKeyboard: .personalCleanKeyboardHelp
+        case .disableTouch: .personalDisableTouchHelp
+        case .logoLight: .personalLogoLightHelp
         }
     }
 
@@ -111,6 +120,8 @@ enum QuickActionID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .screenSaver: "sparkles"
         case .cleanScreen: "display"
         case .cleanKeyboard: "keyboard"
+        case .disableTouch: "hand.raised.fill"
+        case .logoLight: "apple.logo"
         }
     }
 
@@ -118,7 +129,7 @@ enum QuickActionID: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .keepScreenAwake, .keepSystemAwake, .lidSleepOff: .keepAwake
         case .lowPowerMode, .highPowerMode: .powerMode
-        case .appearanceMode, .nightShift, .lockScreen, .screenSaver, .cleanScreen, .cleanKeyboard: .system
+        case .appearanceMode, .nightShift, .lockScreen, .screenSaver, .cleanScreen, .cleanKeyboard, .disableTouch, .logoLight: .system
         }
     }
 
@@ -129,7 +140,8 @@ enum QuickActionID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .appearanceMode: .appearanceToggle
         case .nightShift: .instantToggle
         case .lockScreen, .screenSaver: .momentaryCommand
-        case .cleanScreen, .cleanKeyboard: .instantToggle
+        case .logoLight: .brightnessToggle
+        case .cleanScreen, .cleanKeyboard, .disableTouch: .instantToggle
         }
     }
 
@@ -188,6 +200,8 @@ enum QuickActionInteraction: Equatable, Sendable {
     /// System light/dark appearance. Left click toggles, right click chooses
     /// Light / Dark / Automatic.
     case appearanceToggle
+    /// Left click toggles the lid light, right click adjusts its intensity.
+    case brightnessToggle
     /// A plain system switch with no extra options (Night Shift).
     case instantToggle
     /// A one-shot command with no persisted on/off state (lock screen, start
@@ -197,7 +211,7 @@ enum QuickActionInteraction: Equatable, Sendable {
     /// Whether the tile offers a context menu beyond its primary click.
     var hasContextMenu: Bool {
         switch self {
-        case .timedToggle, .appearanceToggle: true
+        case .timedToggle, .appearanceToggle, .brightnessToggle: true
         case .exclusivePowerMode, .instantToggle, .momentaryCommand: false
         }
     }

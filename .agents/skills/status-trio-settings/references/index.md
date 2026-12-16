@@ -1,5 +1,7 @@
 # status-trio-settings references
 
+<!-- Modified by SwiftEverything for Status Trio Plus. -->
+
 Generated from `SettingsSemanticCatalog` at schema version 1. Regenerate rather
 than hand-editing the JSON.
 
@@ -7,7 +9,7 @@ than hand-editing the JSON.
 
 | File | Contents |
 |---|---|
-| `settings-schema.json` | All user-visible setting descriptors (180 in this cut). |
+| `settings-schema.json` | All user-visible setting descriptors (184 in this cut). |
 | `feature-registry.json` | User-facing features, their parent `requires`, and the mutations they emit. |
 | `capability-registry.json` | Environment capabilities (`ui.liquidGlass`, `hardware.hasBattery`, `permission.bluetooth`, `helper.ready`, …). |
 | `action-registry.json` | One-shot operations (never auto-run by a profile). |

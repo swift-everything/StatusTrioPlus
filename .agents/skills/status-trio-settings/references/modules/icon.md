@@ -12,6 +12,8 @@ Generated from `SettingsSemanticCatalog`. Do not edit by hand.
 | `icon.bluetoothNetworkIconDevice` | 蓝牙网络图标设备 | `deviceReference` | — | bluetoothNetworkIconDeviceAddress |
 | `icon.center.customIcon` | 中间自定义图标 | `string` | — | connectionCenterCustomIcon |
 | `icon.center.metric` | 中间指标的具体指标 | `enumeration` | — | connectionCenterMetric |
+| `icon.center.noticeSeconds` | 提示时长 | `integer` | 3.0 | centerNoticeSeconds |
+| `icon.center.noticeSources` | 状态变化时短暂显示 | `set` | — | centerNoticeSources |
 | `icon.center.source` | 中间槽来源 | `enumeration` | — | connectionCenterSource |
 | `icon.cpuRingCenterContent` | CPU 环中心内容 | `enumeration` | — | cpuRingCenterContentV1 |
 | `icon.dockIconBackground` | Dock 图标背景 | `enumeration` | — | dockIconBackgroundPreference |

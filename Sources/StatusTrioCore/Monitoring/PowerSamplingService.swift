@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Combine
 import Foundation
 
@@ -31,7 +32,7 @@ struct PowerSamplingReading: Equatable, Sendable {
 final class PowerSamplingService: ObservableObject {
     enum Demand: Hashable, Sendable {
         /// The centre slot is set to show watts.
-        case icon
+        case icon, centerNotice
         /// The status panel can present power (the battery summary or a
         /// no-battery device's power title).
         case panel
@@ -70,7 +71,7 @@ final class PowerSamplingService: ObservableObject {
     /// The cadence the next tick uses. The panel and details page need live
     /// watts; an icon-only demand does not.
     var samplingInterval: Duration {
-        demands.isSubset(of: [.icon]) ? Self.iconOnlyInterval : Self.interval
+        demands.isSubset(of: [.icon, .centerNotice]) ? Self.iconOnlyInterval : Self.interval
     }
 
     private static let queue = DispatchQueue(
@@ -103,7 +104,7 @@ final class PowerSamplingService: ObservableObject {
     /// Idempotent: calling `begin` for a demand already registered does nothing.
     func begin(_ demand: Demand) {
         let wasRunning = isRunning
-        let hadFastCadence = demands.contains { $0 != .icon }
+        let hadFastCadence = demands.contains { $0 != .icon && $0 != .centerNotice }
         let hadAuxiliaryRails = needsAuxiliaryRails
         guard demands.insert(demand).inserted else { return }
         // While suspended the loop stays stopped; the resume path restarts it
@@ -120,7 +121,7 @@ final class PowerSamplingService: ObservableObject {
         // another SMC read (and the menu-bar repaint that follows it). Read now
         // only when this demand changes what is sampled: a faster cadence than
         // the icon-only tick, or the input/battery rails for the first time.
-        let startsFastCadence = !hadFastCadence && demands.contains { $0 != .icon }
+        let startsFastCadence = !hadFastCadence && demands.contains { $0 != .icon && $0 != .centerNotice }
         let startsAuxiliaryRails = !hadAuxiliaryRails && needsAuxiliaryRails
         if startsFastCadence || startsAuxiliaryRails {
             refresh()

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 
 /// Identifies only the scene and Dock inputs that affect its raster.
@@ -25,7 +26,8 @@ struct DockIconRenderKey: Hashable {
             footer: scene.footer,
             statusColors: scene.statusColors,
             bluetoothIconColor: scene.bluetoothIconColor,
-            bottomIndicatorSource: scene.bottomIndicatorSource
+            bottomIndicatorSource: scene.bottomIndicatorSource,
+            centerFrame: scene.centerFrame
         )
     }
 

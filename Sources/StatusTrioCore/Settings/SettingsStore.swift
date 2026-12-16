@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 import Foundation
@@ -240,6 +241,41 @@ final class SettingsStore: ObservableObject {
     /// Raw value of `ConnectionCenterSource`. Missing or unknown values decode
     /// to `.network`, so a downgrade or corrupted default never changes the
     /// shipped icon behaviour.
+    static let clashGroupLimitRange = 1...100
+    @Published var clashGroupLimit = 1 {
+        didSet {
+            let safe = min(Self.clashGroupLimitRange.upperBound, max(1, clashGroupLimit))
+            if safe != clashGroupLimit { clashGroupLimit = safe }
+            defaults.set(safe, forKey: "clashGroupLimit")
+        }
+    }
+    @Published private(set) var clashGroupOrder: [String] = [] {
+        didSet { defaults.set(clashGroupOrder, forKey: "clashGroupOrder") }
+    }
+
+    func moveClashGroups(_ groups: [String], from source: IndexSet, to destination: Int) {
+        guard !source.isEmpty, source.allSatisfy({ groups.indices.contains($0) }),
+              (0...groups.count).contains(destination) else { return }
+        let target = destination - source.filter { $0 < destination }.count
+        var result = groups.enumerated().compactMap { source.contains($0.offset) ? nil : $0.element }
+        result.insert(contentsOf: source.map { groups[$0] }, at: target)
+        if result != groups { clashGroupOrder = result }
+    }
+
+    static let centerNoticeSourcesKey = "centerNoticeSources"
+    static let centerNoticeSecondsKey = "centerNoticeSeconds"
+    static let centerNoticeRange = 1...10
+    @Published var centerNoticeSources: Set<ConnectionCenterSource> = [] {
+        didSet { defaults.set(centerNoticeSources.map(\.rawValue).sorted(), forKey: Self.centerNoticeSourcesKey) }
+    }
+    @Published var centerNoticeSeconds = 3 {
+        didSet {
+            let safe = min(10, max(1, centerNoticeSeconds))
+            if safe != centerNoticeSeconds { centerNoticeSeconds = safe }
+            defaults.set(safe, forKey: Self.centerNoticeSecondsKey)
+        }
+    }
+
     static let connectionCenterSourceDefaultsKey = "connectionCenterSource"
     /// Which hardware-monitor metric the `.hardwareMetric` centre source draws.
     /// Kept beside `connectionCenterSource` so the concrete metric can change
@@ -4039,6 +4075,17 @@ final class SettingsStore: ObservableObject {
             source = .network
         }
         self.connectionCenterSource = source
+        let personal = Bundle.main.bundleIdentifier == "com.lingsmbp.StatusTrio.dev.personal-actions"
+        let groupLimit = defaults.integer(forKey: "clashGroupLimit")
+        self.clashGroupLimit = Self.clashGroupLimitRange.contains(groupLimit) ? groupLimit : 1
+        self.clashGroupOrder = defaults.stringArray(forKey: "clashGroupOrder") ?? []
+        if let raw = defaults.stringArray(forKey: Self.centerNoticeSourcesKey) {
+            self.centerNoticeSources = Set(raw.compactMap(ConnectionCenterSource.init(rawValue:)))
+        } else if personal {
+            self.centerNoticeSources = [.bluetoothDevice, .inputSource]
+        }
+        let seconds = defaults.integer(forKey: Self.centerNoticeSecondsKey)
+        self.centerNoticeSeconds = Self.centerNoticeRange.contains(seconds) ? seconds : 3
         self.connectionCenterMetric = defaults
             .string(forKey: Self.connectionCenterMetricDefaultsKey)
             .flatMap(HardwareMonitorMetric.init(rawValue:))
@@ -4095,16 +4142,30 @@ final class SettingsStore: ObservableObject {
         self.usesBluetoothAudioVolumeColor = defaults.object(
             forKey: Self.usesBluetoothAudioVolumeColorDefaultsKey
         ) as? Bool ?? false
+        let initialTint: BluetoothVolumeColorSelection
         if let storedBluetoothVolumeColor = defaults.string(forKey: Self.bluetoothVolumeColorDefaultsKey) {
-            self.bluetoothVolumeColor = BluetoothVolumeColorSelection(
+            initialTint = BluetoothVolumeColorSelection(
                 storageValue: storedBluetoothVolumeColor)
         } else {
             // Migrate the old "use blue" switch onto the blue preset.
             let legacyBlueEnabled = defaults.object(
                 forKey: Self.usesBluetoothAudioVolumeColorDefaultsKey) as? Bool ?? false
-            self.bluetoothVolumeColor = legacyBlueEnabled
+            initialTint = legacyBlueEnabled
                 ? .custom(BluetoothVolumeColorSelection.legacyBlue)
                 : .automatic
+        }
+        self.bluetoothVolumeColor = initialTint
+        // One-time upgrade for the personal build. An explicit reset to
+        // Automatic must survive subsequent launches.
+        if personal && !defaults.bool(forKey: "personal.bluetoothTint.v1") {
+            if initialTint == .automatic {
+                let blue = BluetoothVolumeColorSelection.personalBlue
+                self.bluetoothVolumeColor = blue
+                self.usesBluetoothAudioVolumeColor = true
+                defaults.set(blue.storageValue, forKey: Self.bluetoothVolumeColorDefaultsKey)
+                defaults.set(true, forKey: Self.usesBluetoothAudioVolumeColorDefaultsKey)
+            }
+            defaults.set(true, forKey: "personal.bluetoothTint.v1")
         }
         self.showsBluetoothBatteryLevels = defaults.object(
             forKey: Self.showsBluetoothBatteryLevelsDefaultsKey
@@ -4291,7 +4352,9 @@ final class SettingsStore: ObservableObject {
             storedOrder: storedQuickActionOrder,
             storedEnabled: storedQuickActionIDs,
             legacyShowsKeepScreenButton: legacyShowsKeepScreenButton,
-            legacyShowsLidSleepButton: legacyShowsLidSleepButton
+            legacyShowsLidSleepButton: legacyShowsLidSleepButton,
+            customMac: ["com.lingsmbp.StatusTrio.dev.mac-actions", "com.lingsmbp.StatusTrio.dev.personal-actions"]
+                .contains(Bundle.main.bundleIdentifier ?? "")
         )
         self.quickActionOrder = resolvedQuickActions.order
         self.quickActionIDs = resolvedQuickActions.enabled
@@ -4927,7 +4990,8 @@ final class SettingsStore: ObservableObject {
         storedOrder: [String]?,
         storedEnabled: [String]?,
         legacyShowsKeepScreenButton: Bool,
-        legacyShowsLidSleepButton: Bool
+        legacyShowsLidSleepButton: Bool,
+        customMac: Bool = false
     ) -> (order: [QuickActionID], enabled: [QuickActionID]) {
         if let storedOrder {
             let order = QuickActionConfiguration.normalizedOrder(storedOrder)
@@ -4939,6 +5003,13 @@ final class SettingsStore: ObservableObject {
             let order = enabled
                 + QuickActionID.catalogOrder.filter { !enabled.contains($0) }
             return (order, order.filter { enabled.contains($0) })
+        }
+        // Only seed the personal build once. Saved order and explicit opt-outs win.
+        if customMac {
+            let first: [QuickActionID] = [.disableTouch, .logoLight, .cleanKeyboard]
+            return (first + QuickActionID.catalogOrder.filter { !first.contains($0) },
+                    first + QuickActionConfiguration.initialList(
+                        showsScreen: legacyShowsKeepScreenButton, showsLid: legacyShowsLidSleepButton))
         }
         let order = QuickActionID.catalogOrder
         let enabled = QuickActionConfiguration.initialList(

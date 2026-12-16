@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 import PowerHelperProtocol
 
@@ -13,7 +14,11 @@ let idleExit = IdleExitMonitor()
 // Durable ownership record lives in a root-owned directory so a crash or a
 // failed write cannot lose the stock charge value. The directory is created by
 // the helper itself; the app never writes here.
+#if STATUS_TRIO_PERSONAL_TEAM
+let journalDirectory = URL(fileURLWithPath: "/Library/Application Support/StatusTrioPersonal", isDirectory: true)
+#else
 let journalDirectory = URL(fileURLWithPath: "/Library/Application Support/StatusTrio", isDirectory: true)
+#endif
 let legacyService = LegacyChargeLimitService(
     executor: IOKitLegacySMCExecutor(),
     journal: FileLegacyChargeLimitJournal(directory: journalDirectory),

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import AudioToolbox
 import Combine
@@ -409,7 +410,9 @@ final class SystemStatusStore: ObservableObject {
         bluetoothListeningModes: BluetoothListeningModeController = BluetoothListeningModeController(),
         lowPowerMode: LowPowerModeController = LowPowerModeController(),
         highPowerMode: HighPowerModeController = HighPowerModeController(),
-        sleepControl: SleepControlController = SleepControlController(),
+        sleepControl: SleepControlController = SleepControlController(
+            localSession: LocalLidSession.supported ? LocalLidSession() : nil
+        ),
         appearance: SystemAppearanceController = SystemAppearanceController(),
         nightShift: NightShiftController = NightShiftController(),
         sessionActions: SessionActionController = SessionActionController(),

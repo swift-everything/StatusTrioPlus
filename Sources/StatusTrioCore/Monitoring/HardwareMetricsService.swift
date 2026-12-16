@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Combine
 import Foundation
 
@@ -345,7 +346,7 @@ final class HardwareMonitorObservable: ObservableObject {
 @MainActor
 final class HardwareMetricsService: ObservableObject {
     enum Demand: Hashable, Sendable {
-        case panel, menuBarArc, menuBarCenter, dock
+        case panel, menuBarArc, menuBarCenter, dock, centerNotice
         /// User-opted low-frequency sampling while the panel is closed.
         case background
     }
@@ -731,7 +732,7 @@ final class HardwareMetricsService: ObservableObject {
         var labels: [CollectionConsumer] = []
         if owns(.menuBarArc) { labels.append(.icon) }
         if owns(.dock) { labels.append(.dock) }
-        if owns(.menuBarCenter) { labels.append(.menuBar) }
+        if owns(.menuBarCenter) || owns(.centerNotice) { labels.append(.menuBar) }
         if owns(.panel) { labels.append(.panel) }
         if owns(.background) { labels.append(.background) }
         return labels
@@ -939,7 +940,7 @@ final class HardwareMetricsService: ObservableObject {
             demands[demand]?.contains(where: { collector.owns($0) }) == true
         }
         let foreground = owns(.panel)
-        let background = owns(.menuBarArc) || owns(.menuBarCenter)
+        let background = owns(.menuBarArc) || owns(.menuBarCenter) || owns(.centerNotice)
             || owns(.dock) || owns(.background)
         let foregroundSeconds = cadenceProvider(collector, .foreground)
         let backgroundSeconds = cadenceProvider(collector, .background)

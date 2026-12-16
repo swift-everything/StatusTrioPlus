@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import SwiftUI
 
@@ -192,5 +193,68 @@ final class RightClickMenuView: NSView {
     private func presentMenu(with event: NSEvent) {
         guard let menu = makeMenu?() else { return }
         NSMenu.popUpContextMenu(menu, with: event, for: self)
+    }
+}
+
+extension QuickActionContextMenu {
+    static func logoMenu(
+        title: String, level: Int?, unavailable: String, onChange: @escaping (Int) -> Void
+    ) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        let item = NSMenuItem()
+        if let level {
+            item.view = LogoBrightnessView(title: title, level: level, onChange: onChange)
+        } else {
+            item.title = unavailable
+            item.isEnabled = false
+        }
+        menu.addItem(item)
+        return menu
+    }
+}
+
+@MainActor
+private final class LogoBrightnessView: NSView {
+    private let value = NSTextField(labelWithString: "")
+    private let onChange: (Int) -> Void
+    private var level: Int
+
+    init(title: String, level: Int, onChange: @escaping (Int) -> Void) {
+        self.level = level
+        self.onChange = onChange
+        super.init(frame: NSRect(x: 0, y: 0, width: 230, height: 62))
+        let label = NSTextField(labelWithString: title)
+        label.font = .systemFont(ofSize: 13, weight: .medium)
+        label.frame = NSRect(x: 13, y: 34, width: 145, height: 19)
+        value.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
+        value.textColor = .secondaryLabelColor
+        value.alignment = .right
+        value.frame = NSRect(x: 156, y: 34, width: 61, height: 19)
+        let slider = NSSlider(value: Double(level), minValue: 0, maxValue: 100,
+                              target: self, action: #selector(changed(_:)))
+        slider.frame = NSRect(x: 13, y: 7, width: 204, height: 24)
+        slider.isContinuous = true
+        slider.setAccessibilityLabel(title)
+        addSubview(label)
+        addSubview(value)
+        addSubview(slider)
+        showValue(slider)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    private func showValue(_ slider: NSSlider) {
+        value.stringValue = "\(level)%"
+        slider.setAccessibilityValueDescription(value.stringValue)
+    }
+
+    @objc private func changed(_ slider: NSSlider) {
+        let next = Int(slider.doubleValue.rounded())
+        guard level != next else { return }
+        level = next
+        showValue(slider)
+        onChange(level)
     }
 }

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 
@@ -14,6 +15,7 @@ final class AppEnvironment {
     let activationPolicy: AppActivationPolicy
     let appIconController: AppIconController
     let mainMenuController: MainMenuController
+    private let centerNotices = CenterChangeNotices()
     let inputSourceController: InputSourceController
     let chargingEffectClock: ChargingEffectClock
     let chargingEffectMotionMonitor: ChargingEffectMotionMonitor
@@ -118,6 +120,8 @@ final class AppEnvironment {
         startLocalIconPluginRuntime()
         hardwareBackgroundDemandController.start()
         startInputSourceMonitoringIfNeeded()
+        centerNotices.start(settings: settings, store: store, input: inputSourceController,
+                            presentation: iconPresentation)
         // A panel test must not be blocked by first-run onboarding. The
         // Settings background route keeps its existing onboarding policy.
         let presentedOnboarding =
@@ -218,6 +222,7 @@ final class AppEnvironment {
     }
 
     func stop() {
+        centerNotices.stop()
         legacyChargeLimit?.stop()
         menuBarInstancesRuntime?.stop()
         // Reset the installed environment only after the runtime has stopped,
@@ -498,12 +503,14 @@ final class AppEnvironment {
             settings.$menuBarInstances.removeDuplicates(),
             settings.$inputSourceCaseDisplay.removeDuplicates()
         )
-        .sink { [weak self] centerSource, enabledSections, instances, caseDisplay in
+        .combineLatest(settings.$centerNoticeSources.map { $0.contains(.inputSource) }.removeDuplicates())
+        .sink { [weak self] sourceSettings, temporaryInput in
+            let (centerSource, enabledSections, instances, caseDisplay) = sourceSettings
             guard let self else { return }
             // A ring instance that draws the input source is a demand owner
             // too: without it the controller never started and the instance
             // silently fell back to the network glyph.
-            let isNeeded = centerSource == .inputSource
+            let isNeeded = temporaryInput || centerSource == .inputSource
                 || enabledSections.contains(.inputSource)
                 || Self.ringInstancesNeedInputSource(instances)
             if isNeeded {

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 
 /// Measurement-only switch between the two Dock presentation approaches.
@@ -122,13 +123,14 @@ final class DockApplicationIconChargingPresenter: DockChargingAnimationPresentin
         guard key != lastFrameKey else { return true }
 
         let frames: [NSImage]
+        // One-off centre frames must never build a full charging cycle.
         switch phase.kind {
-        case .steady:
+        case .steady where scene.centerFrame == nil:
             guard let cached = steadyFrames(for: variant, phase: phase, scene: scene) else {
                 return false
             }
             frames = cached
-        case .burst:
+        case .steady, .burst:
             guard let frame = renderTile(scene, phase, backgroundStyle, pixelLength) else {
                 return false
             }

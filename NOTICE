@@ -1,2 +1,17 @@
 Status Trio
 Copyright 2026 lingyired
+
+Status Trio Plus
+Modified by SwiftEverything. This fork adds controls for touchscreen Macs,
+Logo light brightness, keyboard cleaning, temporary status icons and a
+native Clash Verge panel. It includes changes to development builds,
+helper integration, settings, translations, documentation and tests.
+
+SwiftEverything regenerated the following files from its modified catalog
+under .agents/skills/status-trio-settings/references/
+  settings-schema.json
+  modules/icon.md
+  modules/panel.md
+
+SwiftEverything is an independent open-source community and is not
+affiliated with Apple Inc. This fork is maintained independently of lingyired.

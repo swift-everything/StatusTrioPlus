@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 
@@ -216,7 +217,7 @@ final class AppIconController {
     }
 
     private func subscribeToIconPresentation() {
-        iconPresentation.$output
+        iconPresentation.displayFrames
             .removeDuplicates()
             .dropFirst()
             .sink { [weak self] output in
@@ -224,7 +225,11 @@ final class AppIconController {
                 let previousScene = latestIconOutput.scene
                 latestIconOutput = output
                 dockContentDidChange?()
-                if output.scene.isVolumeValueChange(from: previousScene) {
+                if previousScene.centerFrame != nil || output.scene.centerFrame != nil {
+                    volumeRenderCoalescer.cancel()
+                    renderCoalescer.cancel()
+                    renderLatestDockIcon()
+                } else if output.scene.isVolumeValueChange(from: previousScene) {
                     // Issue #263: a continuous volume adjustment may repaint the
                     // Dock at a bounded rate; the newest value always lands.
                     volumeRenderCoalescer.submit(footer: output.scene.footer) { [weak self] in
@@ -327,7 +332,7 @@ final class AppIconController {
             return
         }
 
-        imageCache.store(image, for: key)
+        if scene.centerFrame == nil { imageCache.store(image, for: key) }
         renderCache.recordSuccessfulRender(key)
         application.setApplicationIconImage(image)
         hasRenderedDockIcon = true

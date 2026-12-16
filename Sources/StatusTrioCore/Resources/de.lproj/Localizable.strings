@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "Einstellungen…";
 "menu.quit" = "Status Trio beenden";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "Statusbereich";
 "settings.tab.about" = "Über";
 "settings.menuBar.title" = "Menüleistensymbol";
+"settings.appIcon.middleIcon.notices" = "Änderungen kurz anzeigen";
 "settings.appIcon.middleIcon.title" = "Mittleres Symbol";
 "settings.appIcon.middleIcon.source" = "Mittleres Symbol";
 "settings.appIcon.middleIcon.description" = "Wähle, was das Status-Symbol in der Mitte zeigt. Es wird immer nur eine Quelle angezeigt.";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "Verbunden";
 "vpn.value.disconnected" = "Nicht verbunden";
+"clash.rule" = "Regel";
+"clash.global" = "Global";
+"clash.direct" = "Direkt";
+"clash.groupLimit" = "Maximal sichtbare Gruppen";
+"clash.groups" = "Proxygruppen";
+"clash.test" = "Latenz testen";
+"clash.testAll" = "Alle testen";
+"clash.timeout" = "Zeitlimit";
+"clash.connections" = "Verbindungen";
+"clash.rules" = "Regeln";
+"clash.providers" = "Proxyanbieter";
+"clash.update" = "Aktualisieren";
+"clash.search" = "Suchen";
+"clash.empty" = "Keine Ergebnisse";
+"clash.close" = "Verbindung trennen";
+"clash.unavailable" = "Clash nicht erreichbar. Bitte neu laden.";
+"clash.failed" = "Änderung nicht bestätigt. Bitte neu laden.";
+"clash.useVerge" = "In Clash Verge umschalten.";
+"clash.open" = "Clash Verge öffnen";
+"clash.refresh" = "Neu laden";
+"clash.builtIn" = "Integriert";
 "vpn.subtitle.systemProxy" = "Systemproxy";
 "vpn.subtitle.connectedWithProxy" = "Verbunden · Proxy %@";
 "vpn.subtitle.proxyAutomatic" = "Automatische Konfiguration";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "„Schnellaktionen“ im Statusfenster anzeigen";
 "settings.keepAwake.showButton" = "Im Statusfenster anzeigen";
 "settings.keepAwake.showNamed" = "„%@“ im Statusfenster anzeigen";
+"settings.keepAwake.localAuthorization" = "Beim Aktivieren fragt macOS nach Administratorrechten. Beim Ausschalten oder Beenden der App wird der Ruhezustand wieder zugelassen.";
 "settings.keepAwake.helper" = "Privilegierten Helper aktivieren";
 "settings.keepAwake.helperReady" = "Privilegierter Helper ist bereit.";
 "settings.keepAwake.helperHint" = "Wenn du „Wach bei geschlossenem Deckel“ (oder die Low-Power-Modus-Steuerung) einschaltest, wird der Helper automatisch installiert und zur Freigabe angefragt.";
@@ -1903,6 +1927,11 @@
 "settings.colors.primaryHint" = "Primärfarbe: folgt dem Systemerscheinungsbild – weiß im Dunkeln, schwarz im Hellen.";
 
 "quickActions.personal.cleanKeyboard" = "Tastatur reinigen";
+"quickActions.personal.disableTouch" = "Touch aus";
+"quickActions.personal.disableTouchHelp" = "Touch am internen Display bis zum nächsten Klick, Ruhezustand oder Beenden sperren.";
+"quickActions.personal.logoLight" = "Logo-Licht";
+"quickActions.personal.logoLightHelp" = "Klicken zum Ein- oder Ausschalten der Logobeleuchtung. Rechtsklick zum Anpassen der Helligkeit. Gilt für alle Benutzer.";
+"quickActions.personal.unlock" = "Entsperren";
 "quickActions.personal.cleanKeyboardHelp" = "Tastatureingaben blockieren. Zum Entsperren erneut auf die Kachel klicken.";
 "quickActions.personal.permission" = "Bitte in den Systemeinstellungen den Bedienungshilfen-Zugriff erlauben und erneut versuchen.";
 "quickActions.personal.interrupted" = "Das System hat die Aktion unterbrochen.";

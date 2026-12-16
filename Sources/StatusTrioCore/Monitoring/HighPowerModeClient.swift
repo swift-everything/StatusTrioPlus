@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 import PowerHelperProtocol
 
@@ -157,9 +158,12 @@ final class XPCPrivilegedHighPowerClient: HighPowerModeClienting, @unchecked Sen
 /// The app's view of the helper's `disablesleep` surface (#295). Reuses the same
 /// XPC connection plumbing as the power-mode client; the daemon must be protocol
 /// version `PowerHelperProtocolVersion.disableSleep` or newer.
-protocol DisableSleepClienting: Sendable {
+protocol DisableSleepClienting: LidSleepBackend {
     /// The XPC protocol version the running daemon reports.
     func protocolVersion() async throws -> Int
+}
+
+protocol LidSleepBackend: Sendable {
     /// Whether `pmset -a disablesleep 1` is currently in effect.
     func readDisableSleep() async throws -> Bool
     /// Sets `disablesleep` and returns the state the daemon observed afterwards.

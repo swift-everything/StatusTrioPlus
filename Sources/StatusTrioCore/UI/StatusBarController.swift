@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 import SwiftUI
@@ -536,11 +537,18 @@ final class StatusBarController: NSObject {
             }
         scheduleInitialRender()
 
-        iconPresentationCancellable = iconPresentation.$output
+        iconPresentationCancellable = iconPresentation.displayFrames
             .removeDuplicates()
             .sink { [weak self] output in
                 guard let self else { return }
+                let wasTransitioning = latestIconOutput.scene.centerFrame != nil
                 latestIconOutput = output
+                if wasTransitioning || output.scene.centerFrame != nil {
+                    renderCoalescer.cancel()
+                    renderCoalescer.recordExternalRender()
+                    renderLatestScene()
+                    return
+                }
                 renderCoalescer.submit { [weak self] in
                     self?.renderLatestScene()
                 }
@@ -2846,8 +2854,9 @@ final class StatusBarController: NSObject {
             clearAnimationPresentation()
             return
         }
+        // One-off centre frames must never build a full charging cycle.
         switch phase.kind {
-        case .steady:
+        case .steady where context.scene.centerFrame == nil:
             let frame = chargingFrameCache.image(
                 for: phase,
                 key: context.staticKey,
@@ -2867,7 +2876,7 @@ final class StatusBarController: NSObject {
                 return
             }
             presentOverlayFrame(frame, in: context)
-        case .burst:
+        case .steady, .burst:
             guard let overlay = renderMenuBarOverlay(
                 context.scene,
                 Double(context.iconSize),

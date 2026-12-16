@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Combine
 import Foundation
 
@@ -88,6 +89,7 @@ final class IconAirPodsDemandWiring {
         Publishers.MergeMany([
             settings.$_refreshesAirPodsBatteryForIcon.map { _ in () }.eraseToAnyPublisher(),
             settings.$_airPodsIconDeviceAddress.map { _ in () }.eraseToAnyPublisher(),
+            settings.$centerNoticeSources.map { _ in () }.eraseToAnyPublisher(),
             settings.$showsBluetoothBatteryLevels.map { _ in () }.eraseToAnyPublisher(),
             bluetooth.devicesPublisher.map { _ in () }.eraseToAnyPublisher(),
             bluetooth.batteryLevelsPublisher.map { _ in () }.eraseToAnyPublisher(),
@@ -175,12 +177,14 @@ final class IconAirPodsDemandWiring {
         // instances are sources of that demand too: an instance that draws the
         // AirPods ring or a Bluetooth device needs the same background reads as
         // the main icon, or it silently falls back.
+        let notices = settings.centerNoticeSources.contains(.bluetoothDevice)
         onBluetoothDemandChange(
-            IconSourceDemandPolicy.requiresBluetoothMonitor(in: configuration)
+            notices || IconSourceDemandPolicy.requiresBluetoothMonitor(in: configuration)
                 || ringDependencies.requiresBluetoothMonitor
         )
         bridge.reconcile(
             configuration: configuration,
+            needsConnectionEvents: notices,
             // A selected ring is not enough on its own: the Bluetooth battery
             // display must be on, otherwise no level is read and the ring would
             // fall back silently. The settings pane tells the user this.

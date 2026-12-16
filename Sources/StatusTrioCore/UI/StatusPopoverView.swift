@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import SwiftUI
 
@@ -163,6 +164,8 @@ struct StatusPopoverView: View {
                     onSetShowsDetails: { panel.setWiFiShowsDetails($0) },
                     onSetShowsMore: { panel.setWiFiShowsMore($0) }
                 )
+            case .clash:
+                ClashDetailView(model: panel.clash, settings: panel.settings, onBack: detailBackAction)
             case .ethernet:
                 EthernetLinkView(
                     state: panel.wiredDetails,
@@ -326,9 +329,9 @@ struct StatusPopoverView: View {
                 onOpenLocationSettings: openLocationSettings
             )
         case .vpn:
-            VPNStatusView(state: panel.vpn) { enabled in
-                panel.actions.setVPNPower(enabled)
-            }
+            ClashSummaryView(model: panel.clash, settings: panel.settings, state: panel.vpn, status: panel.store.vpnStatus,
+                             open: { panel.showClashPage() },
+                             setPower: { panel.actions.setVPNPower($0) })
         case .bluetooth:
             BluetoothStatusView(
                 controller: panel.store.bluetoothDevices,

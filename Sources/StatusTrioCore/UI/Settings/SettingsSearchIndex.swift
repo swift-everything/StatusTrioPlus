@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 
 /// A localized, page-aware index behind the Settings search field.
@@ -327,6 +328,10 @@ enum SettingsSearchIndex {
     /// example 内存占用 on the monitor page) is not listed twice.
     static let entries: [Entry] = {
         var result = baseEntries
+        if ClashOverview.isPersonal {
+            result.append(Entry(.popover, .clashGroupLimit, keywords: ["clash", "verge", "策略组", "代理"],
+                                reveal: "popover.group.clash"))
+        }
         var seen = Set(result.map(\.id))
         for entry in colorMetricEntries where !seen.contains(entry.id) {
             result.append(entry)

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 
 /// The portable part of SettingsStore, deliberately independent of its defaults
@@ -222,6 +223,17 @@ enum SettingsPreferenceCatalog {
         [
             boolean("showsWiFiIconForEthernet", \.showsWiFiIconForEthernet, default: false),
             boolean("showsWiFiIconForHotspot", \.showsWiFiIconForHotspot, default: false),
+            mapped("centerNoticeSources", \.centerNoticeSources, default: [], decode: { value in
+                guard case let .array(values) = value else { return nil }
+                var result = Set<ConnectionCenterSource>()
+                for entry in values {
+                    guard case let .string(raw) = entry, let source = ConnectionCenterSource(rawValue: raw),
+                          result.insert(source).inserted else { return nil }
+                }
+                return result
+            }, encode: { .array($0.map(\.rawValue).sorted().map { .string($0) }) }),
+            integer("clashGroupLimit", \.clashGroupLimit, default: 1, range: SettingsStore.clashGroupLimitRange),
+            integer("centerNoticeSeconds", \.centerNoticeSeconds, default: 3, range: SettingsStore.centerNoticeRange),
             boolean("showsWiFiIconForTemporaryConnection", \.showsWiFiIconForTemporaryConnection, default: false),
             boolean("showsWiFiIconForInternetSharing", \.showsWiFiIconForInternetSharing, default: false),
             boolean("showsLocalIPAddress", \.showsLocalIPAddress, default: false),

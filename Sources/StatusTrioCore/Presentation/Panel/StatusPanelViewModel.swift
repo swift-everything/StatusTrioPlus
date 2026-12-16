@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 import Foundation
@@ -132,6 +133,7 @@ final class StatusPanelViewModel: ObservableObject {
     @Published private(set) var route: StatusPanelRoute = .summary {
         didSet {
             guard route != oldValue else { return }
+            clash.setDetail(route == .clash)
             routeDidChange?(route)
         }
     }
@@ -182,6 +184,7 @@ final class StatusPanelViewModel: ObservableObject {
         return visible.filter { $0 != .brightness }
     }
 
+    let clash = ClashPanelModel()
     let store: SystemStatusStore
     let settings: SettingsStore
     /// Persisted per-list layout, shared with the views so a reopened panel can
@@ -507,6 +510,7 @@ final class StatusPanelViewModel: ObservableObject {
         store.$isPopoverVisible
             .dropFirst()
             .sink { [weak self] visible in
+                if let self { self.clash.setVisible(visible && self.isVisible(.vpn)) }
                 self?.coalesceControllerUpdate([.bluetooth, .volume])
                 self?.updateHardwareMetricsDemand(popoverVisible: visible)
             }
@@ -784,6 +788,7 @@ final class StatusPanelViewModel: ObservableObject {
 
     func stop() {
         guard isStarted else { return }
+        clash.setVisible(false)
         isStarted = false
         lifecycleGeneration &+= 1
         pendingRefreshRegions = []
@@ -838,6 +843,12 @@ final class StatusPanelViewModel: ObservableObject {
         guard transition(to: .wifi) else { return }
         actions.wifiDetailsOpened()
         refreshWiFiDetails()
+    }
+
+    func showClashPage() {
+        guard settings.visiblePopupSections.contains(.vpn),
+              !closeOpenDetailIfAlreadyShowing(.clash) else { return }
+        _ = transition(to: .clash)
     }
 
     func showWiredPage(fromMenuBarInstance: Bool = false) {
@@ -942,7 +953,7 @@ final class StatusPanelViewModel: ObservableObject {
         case .ethernet:
             actions.wiredDetailsOpened()
             refreshWiredDetailsAndNetwork()
-        case .inputSource, .hardwareDetail:
+        case .inputSource, .hardwareDetail, .clash:
             break
         }
     }
@@ -1443,6 +1454,7 @@ final class StatusPanelViewModel: ObservableObject {
         sourceDemandCancellables.removeAll()
         subscribedSourceDemand = demand
 
+        clash.setVisible(store.isPopoverVisible && demand.contains(.vpn))
         if demand.contains(.vpn) {
             store.mihomoTunnel.activate()
             Publishers.CombineLatest(store.$vpnStatus, vpnPower.$state)
@@ -1743,7 +1755,7 @@ final class StatusPanelViewModel: ObservableObject {
             actions.wifiDetailsClosed()
         case .ethernet:
             actions.wiredDetailsClosed()
-        case .inputSource, .hardwareDetail:
+        case .inputSource, .hardwareDetail, .clash:
             break
         case .summary:
             break
@@ -1768,6 +1780,8 @@ final class StatusPanelViewModel: ObservableObject {
         case .ethernet:
             return (instanceDeepLink || sections.contains(.network))
                 && store.popupSnapshot.connection == .ethernet
+        case .clash:
+            return sections.contains(.vpn)
         case .inputSource:
             return instanceDeepLink || sections.contains(.inputSource)
         case .hardwareDetail:

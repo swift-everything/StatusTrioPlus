@@ -1,3 +1,5 @@
+// Modified by SwiftEverything for Status Trio Plus.
+import AppKit
 import Combine
 import Foundation
 
@@ -99,6 +101,13 @@ final class IconPresentationViewModel: ObservableObject {
     static let snapshotDebounceInterval: Duration = .milliseconds(500)
 
     @Published private(set) var output: IconPresentationOutput
+    // Keep the semantic output stable for observers. Only the two renderers
+    // consume the intermediate frames, which need no source reads or mapping.
+    private let frames: CurrentValueSubject<IconPresentationOutput, Never>
+    var displayFrames: AnyPublisher<IconPresentationOutput, Never> { frames.eraseToAnyPublisher() }
+    private var motion: CenterIconTransition?
+    private var motionStarted: ContinuousClock.Instant = .now
+    private var motionTask: Task<Void, Never>?
     /// Live-source demand from the most recent resolution. Published even when
     /// the scene is pixel-identical, because a different binding can need a
     /// different watch or metric sample.
@@ -174,6 +183,7 @@ final class IconPresentationViewModel: ObservableObject {
             resolveInputs: resolveInputs,
             mapScene: mapScene
         )
+        self.frames = CurrentValueSubject(initialOutput)
         self.output = initialOutput
         self.demand = initialOutput.demand
     }
@@ -227,6 +237,10 @@ final class IconPresentationViewModel: ObservableObject {
     }
 
     func stop() {
+        motionTask?.cancel()
+        motionTask = nil
+        motion = nil
+        notice = nil
         snapshotScheduler.cancel()
         snapshotSubscription?.cancel()
         preferencesSubscription?.cancel()
@@ -363,8 +377,19 @@ final class IconPresentationViewModel: ObservableObject {
         publishLatestOutput()
     }
 
-    private func publishLatestOutput() {
-        let next = Self.output(
+    private var notice: CenterState?
+
+    func presentCenterNotice(_ value: CenterState?) {
+        guard notice != value else { return }
+        notice = value
+        guard synchronizedStart else { return }
+        snapshotScheduler.cancel()
+        publishLatestOutput(transitionCenter: true)
+        immediateSubject.send()
+    }
+
+    private func publishLatestOutput(transitionCenter: Bool = false) {
+        var next = Self.output(
             snapshot: latestSnapshot,
             settings: latestSettings,
             inputSource: latestInputSource,
@@ -373,9 +398,50 @@ final class IconPresentationViewModel: ObservableObject {
             resolveInputs: resolveInputs,
             mapScene: mapScene
         )
+        if let notice {
+            next = IconPresentationOutput(scene: next.scene.withNotice(notice),
+                menuBarTestScene: next.menuBarTestScene?.withNotice(notice),
+                menuBarSize: next.menuBarSize, demand: next.demand)
+        }
         if next.demand != demand { demand = next.demand }
-        guard output != next else { return }
+        guard output != next else {
+            if motion == nil, frames.value != next { frames.send(next) }
+            return
+        }
+        let changedCenter = output.scene.center != next.scene.center
         output = next
+        if transitionCenter && changedCenter {
+            motionTask?.cancel()
+            motion = CenterIconTransition(from: frames.value.scene,
+                                          reduced: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            motionStarted = .now
+            motionTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    do { try await Task.sleep(for: .milliseconds(16)) } catch { return }
+                    guard !Task.isCancelled, let self, self.motion != nil else { return }
+                    self.publishFrame()
+                }
+            }
+        }
+        publishFrame()
+    }
+
+    private func publishFrame() {
+        var next = output
+        if let motion {
+            let delta = motionStarted.duration(to: .now).components
+            let elapsed = Double(delta.seconds) + Double(delta.attoseconds) / 1e18
+            if let frame = motion.frame(to: output.scene.center, elapsed: elapsed) {
+                next = IconPresentationOutput(scene: output.scene.displaying(frame),
+                    menuBarTestScene: output.menuBarTestScene?.displaying(frame),
+                    menuBarSize: output.menuBarSize, demand: output.demand)
+            } else {
+                self.motion = nil
+                motionTask?.cancel()
+                motionTask = nil
+            }
+        }
+        if frames.value != next { frames.send(next) }
     }
 
     private static func output(

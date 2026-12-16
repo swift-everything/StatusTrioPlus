@@ -14,6 +14,8 @@ Generated from `SettingsSemanticCatalog`. Do not edit by hand.
 | `panel.behavior.scrollWheelAdjustsSliders` | 滚轮调节滑杆 | `boolean` | true | popupPanelScrollWheelAdjustsSliders |
 | `panel.behavior.scrollWheelStepPercent` | 滚轮步进百分比 | `number` | — | popupScrollWheelStepPercent |
 | `panel.behavior.showOnHover` | 悬停展开状态面板 | `boolean` | — | showsPanelOnHover |
+| `panel.clash.groupLimit` | 最多显示的策略组 | `integer` | 1.0 | clashGroupLimit |
+| `panel.clash.groupOrder` | 策略组顺序 | `orderedList` | — | clashGroupOrder |
 | `panel.levelSliderColor` | 面板滑块颜色 | `taggedUnion` | — | panelLevelSliderColor |
 | `panel.modules.enabled` | 启用的面板模块 | `set` | — | enabledPopupSections |
 | `panel.modules.hardwareMonitor` | 面板显示系统监控模块 | `boolean` | — | — |

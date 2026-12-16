@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 import SwiftUI
@@ -76,6 +77,18 @@ struct BatterySectionView: View {
         chargeLimitGroup
         if helper.isAvailable {
             powerModesGroup
+        } else if LocalLidSession.supported {
+            SettingsGroup(localization.string(.settingsBatteryGroupPowerModes)) {
+                SettingsCustomRow {
+                    Button(localization.string(.menuBarRightClickOpenBatterySettings)) {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .padding(.horizontal, SettingsMetrics.rowPaddingH)
+                    .padding(.vertical, 8)
+                }
+            }
         } else {
             SettingsGroup(localization.string(.settingsBatteryGroupPowerModes)) {
                 SettingsHintRow(text: localization.string(.lowPowerModeHelperUnavailable))

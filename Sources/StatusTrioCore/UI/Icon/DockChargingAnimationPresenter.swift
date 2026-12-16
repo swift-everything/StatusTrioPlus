@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 
@@ -199,8 +200,9 @@ final class DockChargingAnimationPresenter: DockChargingAnimationPresenting {
         if frameKey == overlayFrameKey, !didResize { return true }
 
         let image: CGImage?
+        // One-off centre frames must never build a full charging cycle.
         switch phase.kind {
-        case .steady:
+        case .steady where scene.centerFrame == nil:
             image = frameCache.image(
                 for: phase,
                 key: key,
@@ -208,7 +210,7 @@ final class DockChargingAnimationPresenter: DockChargingAnimationPresenting {
                     renderEffect(scene, framePhase, key.backgroundStyle, key.pixelLength)
                 }
             )
-        case .burst:
+        case .steady, .burst:
             rasterRequestCount += 1
             image = renderEffect(scene, phase, key.backgroundStyle, key.pixelLength)
         }

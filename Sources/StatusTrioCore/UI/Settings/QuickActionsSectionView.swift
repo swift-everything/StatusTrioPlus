@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import SwiftUI
 
@@ -225,7 +226,11 @@ struct QuickActionsSectionView: View {
                 isOn: $store.autoDisableLidSleepOnLowBattery
             )
             SettingsDivider()
-            helperStatus
+            if LocalLidSession.supported {
+                SettingsHintRow(text: localization.string(.localLidAuthorization))
+            } else {
+                helperStatus
+            }
         }
     }
 

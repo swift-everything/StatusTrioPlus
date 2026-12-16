@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "設定…";
 "menu.quit" = "Status Trioを終了";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "ステータスパネル";
 "settings.tab.about" = "このアプリについて";
 "settings.menuBar.title" = "メニューバーアイコン";
+"settings.appIcon.middleIcon.notices" = "変化を一時的に表示";
 "settings.appIcon.middleIcon.title" = "中央のアイコン";
 "settings.appIcon.middleIcon.source" = "中央のアイコン";
 "settings.appIcon.middleIcon.description" = "ステータスアイコン中央に表示する内容を選択します。同時に表示できるのは 1 つだけです。";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "接続済み";
 "vpn.value.disconnected" = "未接続";
+"clash.rule" = "ルール";
+"clash.global" = "グローバル";
+"clash.direct" = "直接";
+"clash.groupLimit" = "表示するグループの上限";
+"clash.groups" = "プロキシグループ";
+"clash.test" = "遅延を測定";
+"clash.testAll" = "全て測定";
+"clash.timeout" = "時間切れ";
+"clash.connections" = "接続";
+"clash.rules" = "ルール一覧";
+"clash.providers" = "プロキシ提供元";
+"clash.update" = "更新";
+"clash.search" = "検索";
+"clash.empty" = "結果なし";
+"clash.close" = "接続を閉じる";
+"clash.unavailable" = "Clash を読み込めません。再試行してください。";
+"clash.failed" = "変更を確認できません。更新してください。";
+"clash.useVerge" = "Clash Verge で切り替えてください。";
+"clash.open" = "Clash Verge を開く";
+"clash.refresh" = "再読み込み";
+"clash.builtIn" = "内蔵";
 "vpn.subtitle.systemProxy" = "システムプロキシ";
 "vpn.subtitle.connectedWithProxy" = "接続済み · プロキシ %@";
 "vpn.subtitle.proxyAutomatic" = "自動構成";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "「クイック操作」をステータスパネルに表示";
 "settings.keepAwake.showButton" = "ステータスパネルに表示";
 "settings.keepAwake.showNamed" = "「%@」をステータスパネルに表示";
+"settings.keepAwake.localAuthorization" = "有効にするたびに macOS が管理者の承認を求めます。オフにするかアプリを終了すると、スリープが再び有効になります。";
 "settings.keepAwake.helper" = "特権ヘルパーを有効にする";
 "settings.keepAwake.helperReady" = "特権ヘルパーの準備ができています。";
 "settings.keepAwake.helperHint" = "「蓋を閉じてもスリープしない」（または低電力モード制御）をオンにすると、自動でインストールと承認を求めます。";
@@ -1903,6 +1927,11 @@
 "settings.colors.primaryHint" = "メインカラー：システムの外観に従い、ダークでは白、ライトでは黒になります。";
 
 "quickActions.personal.cleanKeyboard" = "キーボード清掃";
+"quickActions.personal.disableTouch" = "タッチ停止";
+"quickActions.personal.disableTouchHelp" = "再クリック、スリープ、終了まで内蔵画面のタッチを無効にします。";
+"quickActions.personal.logoLight" = "ロゴ照明";
+"quickActions.personal.logoLightHelp" = "クリックでロゴの点灯を切り替え、右クリックで明るさを調整します。すべてのユーザに適用されます。";
+"quickActions.personal.unlock" = "解除";
 "quickActions.personal.cleanKeyboardHelp" = "キーボード入力を一時的に遮断します。もう一度タイルをクリックすると解除されます。";
 "quickActions.personal.permission" = "システム設定でアクセシビリティを許可してから、もう一度お試しください。";
 "quickActions.personal.interrupted" = "システムにより操作が中断されました。";

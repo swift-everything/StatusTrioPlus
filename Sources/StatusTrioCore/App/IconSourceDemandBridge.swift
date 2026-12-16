@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 
 /// Reconciles icon composition with Bluetooth's owner-token API. It never
@@ -9,6 +10,7 @@ struct IconSourceDemandBridge {
 
     mutating func reconcile(
         configuration: IconConfigurationV1,
+        needsConnectionEvents: Bool = false,
         userOptedInToBackgroundBattery: Bool,
         bluetoothDevices: [BluetoothDevice],
         selectedAirPodsAddress: String?,
@@ -17,7 +19,7 @@ struct IconSourceDemandBridge {
         requestBatteryLevels: (String) -> Void,
         releaseBatteryLevels: (String) -> Void
     ) {
-        let needsMonitor = IconSourceDemandPolicy.requiresBluetoothMonitor(in: configuration)
+        let needsMonitor = needsConnectionEvents || IconSourceDemandPolicy.requiresBluetoothMonitor(in: configuration)
         if needsMonitor && !activationClaimed {
             activationClaimed = requestActivation(Self.batteryLevelsToken)
         } else if !needsMonitor && activationClaimed {

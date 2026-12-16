@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import SwiftUI
 
 /// The status panel's Quick Actions grid (#295, #395).
@@ -70,6 +71,10 @@ struct QuickActionsCardView: View {
             // The Accessibility grant is changed in System Settings, outside
             // the app, so the panel re-reads it every time it opens.
             personal.refreshPermissions()
+            personal.refreshHardware(for: actions)
+        }
+        .onChange(of: actions) { ids in
+            personal.refreshHardware(for: ids)
         }
     }
 
@@ -94,6 +99,7 @@ struct QuickActionsCardView: View {
                     isCompact: columns.usesCompactTile || tileHeight.usesCompactMetrics,
                     onSelectDuration: { select($0, for: presentation.action) },
                     onSelectAppearanceMode: { appearance.setMode($0) },
+                    personal: personal,
                     onActivate: { activate(presentation.action) }
                 )
             }
@@ -164,7 +170,7 @@ struct QuickActionsCardView: View {
             sessionActions.lockScreen()
         case .screenSaver:
             sessionActions.startScreenSaver()
-        case .cleanScreen, .cleanKeyboard:
+        case .cleanScreen, .cleanKeyboard, .disableTouch, .logoLight:
             personal.toggle(action, localization: localization)
         }
     }
@@ -238,6 +244,10 @@ struct QuickActionsCardView: View {
         if control.lidProtectionLost {
             return (localization.string(.quickActionsLidSleepProtectionLost), .red)
         }
+        if LocalLidSession.supported, actions.contains(.lidSleepOff),
+           let state = control.lidSleepExternalState, !control.isPreventingLidSleep {
+            return (localization.string(state.localizationKey), .secondary)
+        }
         if let error = control.lastError {
             return (
                 String(
@@ -267,6 +277,7 @@ private struct QuickActionTileView: View {
     let isCompact: Bool
     let onSelectDuration: (SleepTimerDuration) -> Void
     let onSelectAppearanceMode: (SystemAppearanceMode) -> Void
+    let personal: PersonalActions
     let onActivate: () -> Void
 
     @EnvironmentObject private var localization: Localization
@@ -346,6 +357,15 @@ private struct QuickActionTileView: View {
                         onSelect: onSelectDuration
                     ),
                     layoutDirection: localization.resolvedLanguage.nsLayoutDirection
+                )
+            }
+        } else if presentation.action == .logoLight {
+            QuickActionRightClickMenu {
+                QuickActionContextMenu.logoMenu(
+                    title: localization.string(.settingsTabBrightness),
+                    level: personal.currentLogoLevel(),
+                    unavailable: localization.string(.personalUnavailable),
+                    onChange: { personal.changeLogoLevel($0) }
                 )
             }
         } else if presentation.action == .appearanceMode {
@@ -474,6 +494,8 @@ extension QuickActionID {
         case .screenSaver: .purple
         case .cleanScreen: .teal
         case .cleanKeyboard: .indigo
+        case .disableTouch: .orange
+        case .logoLight: .cyan
         }
     }
 }

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import AppKit
 import Combine
 import SwiftUI
@@ -248,7 +249,7 @@ final class QuickActionsConfigurationTests: XCTestCase {
             [
                 .keepSystemAwake, .lidSleepOff, .keepScreenAwake, .lowPowerMode,
                 .highPowerMode, .appearanceMode, .nightShift, .lockScreen, .screenSaver,
-                .cleanScreen, .cleanKeyboard
+                .cleanScreen, .cleanKeyboard, .disableTouch, .logoLight
             ]
         )
         XCTAssertEqual(

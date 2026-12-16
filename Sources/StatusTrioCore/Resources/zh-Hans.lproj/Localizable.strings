@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "设置…";
 "menu.quit" = "退出 Status Trio";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "状态面板";
 "settings.tab.about" = "关于";
 "settings.menuBar.title" = "菜单栏图标";
+"settings.appIcon.middleIcon.notices" = "状态变化时短暂显示";
 "settings.appIcon.middleIcon.title" = "中间图标";
 "settings.appIcon.middleIcon.source" = "中间图标";
 "settings.appIcon.middleIcon.description" = "选择状态图标中间位置显示的内容。同一时间只显示一个来源。";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "已连接";
 "vpn.value.disconnected" = "未连接";
+"clash.rule" = "规则";
+"clash.global" = "全局";
+"clash.direct" = "直连";
+"clash.groupLimit" = "最多显示的策略组";
+"clash.groups" = "策略组";
+"clash.test" = "测试延迟";
+"clash.testAll" = "全部测速";
+"clash.timeout" = "超时";
+"clash.connections" = "连接管理";
+"clash.rules" = "分流规则";
+"clash.providers" = "代理提供者";
+"clash.update" = "更新";
+"clash.search" = "搜索";
+"clash.empty" = "暂无结果";
+"clash.close" = "断开连接";
+"clash.unavailable" = "无法读取 Clash，请刷新重试。";
+"clash.failed" = "未能确认变更，请刷新查看。";
+"clash.useVerge" = "请在 Clash Verge 中切换。";
+"clash.open" = "打开 Clash Verge";
+"clash.refresh" = "刷新";
+"clash.builtIn" = "内置";
 "vpn.subtitle.systemProxy" = "系统代理";
 "vpn.subtitle.connectedWithProxy" = "已连接 · 代理 %@";
 "vpn.subtitle.proxyAutomatic" = "自动配置";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "在状态面板显示「快捷操作」";
 "settings.keepAwake.showButton" = "在状态面板显示";
 "settings.keepAwake.showNamed" = "在状态面板显示「%@」";
+"settings.keepAwake.localAuthorization" = "每次开启「合盖不睡眠」时，macOS 会请求管理员授权。关闭或退出应用时恢复睡眠。";
 "settings.keepAwake.helper" = "启用特权辅助程序";
 "settings.keepAwake.helperReady" = "特权辅助程序已就绪。";
 "settings.keepAwake.helperHint" = "打开「合盖不睡眠」（或低电量模式控制）后，会自动安装并请求授权。";
@@ -1903,7 +1927,12 @@
 "settings.colors.primaryHint" = "主色：跟随系统外观，深色显示白色，浅色显示黑色。";
 
 "quickActions.personal.cleanKeyboard" = "清洁键盘";
-"quickActions.personal.cleanKeyboardHelp" = "屏蔽普通键盘输入，再点此方块解锁。";
+"quickActions.personal.disableTouch" = "禁用触屏";
+"quickActions.personal.disableTouchHelp" = "暂停内置屏幕触控，再点一次、睡眠或退出时恢复。";
+"quickActions.personal.logoLight" = "Logo 灯";
+"quickActions.personal.logoLightHelp" = "左键开关 Logo 灯，右键调整亮度。对所有用户生效。";
+"quickActions.personal.unlock" = "解锁";
+"quickActions.personal.cleanKeyboardHelp" = "点击锁定键盘，再点一次或点击浮窗中的「解锁」恢复输入。";
 "quickActions.personal.permission" = "请在系统设置中授予辅助功能权限，然后重试。";
 "quickActions.personal.interrupted" = "操作已被系统中断。";
 "quickActions.personal.cleaningKeyboardExitHint" = "键盘清洁已开启，按 %@ 退出屏幕清洁";

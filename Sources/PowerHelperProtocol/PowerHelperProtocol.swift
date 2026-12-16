@@ -1,9 +1,37 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
+#if STATUS_TRIO_PERSONAL_TEAM
+import Security
+#endif
 
 /// The Mach service the privileged power helper listens on. Kept in a
 /// dependency-free target so both the app and the daemon can name it without
 /// pulling AppKit, SwiftUI, or Sparkle into the root daemon.
 public enum PowerHelperConstants {
+    #if STATUS_TRIO_PERSONAL_TEAM
+    // Only the opt-in personal build gets this service. Both processes derive
+    // the expected Apple team from their own verified signature, never a plist,
+    // user default, environment variable or a connecting client's claim.
+    public static let clientBundleIdentifier = "com.lingsmbp.StatusTrio.dev.personal-actions"
+    public static let machServiceName = "com.lingsmbp.StatusTrio.dev.personal-actions.PowerHelper"
+    public static let launchDaemonPlistName = machServiceName + ".plist"
+    public static let clientTeamIdentifier: String = {
+        var code: SecCode?
+        var requirement: SecRequirement?
+        var executable: SecStaticCode?
+        var details: CFDictionary?
+        guard SecCodeCopySelf([], &code) == errSecSuccess, let code,
+              SecRequirementCreateWithString("anchor apple generic" as CFString, [], &requirement) == errSecSuccess,
+              let requirement, SecCodeCheckValidity(code, [], requirement) == errSecSuccess,
+              SecCodeCopyStaticCode(code, [], &executable) == errSecSuccess, let executable,
+              SecCodeCopySigningInformation(executable, SecCSFlags(rawValue: kSecCSSigningInformation), &details) == errSecSuccess,
+              let info = details as? [String: Any],
+              let team = info[kSecCodeInfoTeamIdentifier as String] as? String,
+              team.utf8.count == 10, team.utf8.allSatisfy({ (48...57).contains($0) || (65...90).contains($0) })
+        else { fatalError("Personal builds require a valid Apple team signature") }
+        return team
+    }()
+    #else
     /// Must match `MachServices` in the LaunchDaemon property list and the
     /// `SMAppService.daemon(plistName:)` registration in the app.
     public static let machServiceName = "com.lingsmbp.StatusTrio.PowerHelper"
@@ -17,6 +45,7 @@ public enum PowerHelperConstants {
     /// identity the app checks itself against must never drift apart.
     public static let clientBundleIdentifier = "com.lingsmbp.StatusTrio"
     public static let clientTeamIdentifier = "HCB7JKMQ2F"
+    #endif
 
     /// The daemon's signing requirement, used by the daemon to authorize a
     /// connecting client and by the app to describe the helper it expects.

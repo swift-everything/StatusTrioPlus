@@ -1,6 +1,8 @@
+// Modified by SwiftEverything for Status Trio Plus.
 struct IconSceneState: Equatable, Hashable, Sendable {
     let outerRing: OuterRingState?
     let center: CenterState?
+    var centerFrame: CenterIconFrame?
     let footer: FooterState?
     /// The per-role colour overrides carried with the scene so every copy — the
     /// render caches, the Dock key, the menu-bar overlay — resolves the same
@@ -21,10 +23,12 @@ struct IconSceneState: Equatable, Hashable, Sendable {
         footer: FooterState? = nil,
         statusColors: BatteryStatusColors = .standard,
         bluetoothIconColor: BluetoothIconColorSelection = .default,
-        bottomIndicatorSource: BottomIndicatorSource = .volume
+        bottomIndicatorSource: BottomIndicatorSource = .volume,
+        centerFrame: CenterIconFrame? = nil
     ) {
         self.outerRing = outerRing
         self.center = center
+        self.centerFrame = centerFrame
         self.footer = footer
         self.statusColors = statusColors
         self.bluetoothIconColor = bluetoothIconColor
@@ -51,7 +55,8 @@ extension IconSceneState {
             footer: footer,
             statusColors: statusColors,
             bluetoothIconColor: bluetoothIconColor,
-            bottomIndicatorSource: bottomIndicatorSource
+            bottomIndicatorSource: bottomIndicatorSource,
+            centerFrame: centerFrame
         )
     }
 
@@ -68,10 +73,10 @@ extension IconSceneState {
             case nil: break
             }
         }
-        switch center {
-        case let .symbol(symbol): roles.append(symbol.color)
-        case let .text(text): roles.append(text.color)
-        case nil: break
+        if let centerFrame {
+            roles.append(contentsOf: centerFrame.layers.map { $0.glyph.colorRole })
+        } else if let center {
+            roles.append(center.colorRole)
         }
         switch footer {
         case let .dots(dots): roles.append(dots.color)
@@ -124,7 +129,9 @@ extension IconSceneState {
                 regions.insert(.ringAccessory)
             }
         }
-        if isChromatic(center?.colorRole) { regions.insert(.center) }
+        let coloredCenter = centerFrame?.layers.contains { isChromatic($0.glyph.colorRole) }
+            ?? isChromatic(center?.colorRole)
+        if coloredCenter { regions.insert(.center) }
         if isChromatic(footer?.colorRole) { regions.insert(.footerFill) }
         return regions.intersection(IconSceneRegion.all)
     }
@@ -183,6 +190,7 @@ extension IconSceneState {
               previous.bottomIndicatorSource == .volume,
               outerRing == previous.outerRing,
               center == previous.center,
+              centerFrame == previous.centerFrame,
               statusColors == previous.statusColors,
               footer != previous.footer else {
             return false

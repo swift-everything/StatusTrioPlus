@@ -1430,7 +1430,7 @@
         "externalWrite" : false,
         "requiresConfirmation" : false,
         "systemSideEffect" : false,
-        "transferable" : false,
+        "transferable" : true,
         "uiAccessible" : true
       },
       "category" : "bluetooth",
@@ -1439,7 +1439,7 @@
       "storageKey" : "bluetoothVolumeColor",
       "title" : "蓝牙音量颜色",
       "type" : "taggedUnion",
-      "uiPath" : "设置 › 蓝牙 › 音量颜色"
+      "uiPath" : "设置 › 应用图标 › 中间图标 › 蓝牙音量颜色"
     },
     {
       "accessPolicy" : {
@@ -3225,6 +3225,100 @@
     {
       "accessPolicy" : {
         "containsSensitiveInfo" : false,
+        "developmentProfile" : false,
+        "externalRead" : true,
+        "externalWrite" : false,
+        "requiresConfirmation" : false,
+        "systemSideEffect" : false,
+        "transferable" : true,
+        "uiAccessible" : true
+      },
+      "category" : "icon",
+      "defaultValue" : 3,
+      "description" : "临时图标的显示秒数，默认 3 秒。",
+      "id" : "icon.center.noticeSeconds",
+      "range" : {
+        "max" : 10,
+        "min" : 1
+      },
+      "storageKey" : "centerNoticeSeconds",
+      "title" : "提示时长",
+      "type" : "integer",
+      "uiPath" : "设置 › 应用图标 › 中间图标 › 状态变化时短暂显示"
+    },
+    {
+      "accessPolicy" : {
+        "containsSensitiveInfo" : false,
+        "developmentProfile" : false,
+        "externalRead" : true,
+        "externalWrite" : false,
+        "requiresConfirmation" : false,
+        "systemSideEffect" : false,
+        "transferable" : true,
+        "uiAccessible" : true
+      },
+      "category" : "icon",
+      "description" : "蓝牙设备连接、输入法切换、网络、电量、充电、自定义图标变化，或功耗达到 30 W、CPU 达到 80% 时临时显示。",
+      "id" : "icon.center.noticeSources",
+      "options" : [
+        {
+          "id" : "network",
+          "title" : "网络",
+          "value" : "network"
+        },
+        {
+          "id" : "bluetoothDevice",
+          "title" : "蓝牙设备",
+          "value" : "bluetoothDevice"
+        },
+        {
+          "id" : "inputSource",
+          "title" : "输入法",
+          "value" : "inputSource"
+        },
+        {
+          "id" : "batteryPercentage",
+          "title" : "电池",
+          "value" : "batteryPercentage"
+        },
+        {
+          "id" : "power",
+          "title" : "功耗",
+          "value" : "power"
+        },
+        {
+          "id" : "chargingStatus",
+          "title" : "充电",
+          "value" : "chargingStatus"
+        },
+        {
+          "id" : "hardwareMetric",
+          "title" : "硬件",
+          "value" : "hardwareMetric"
+        },
+        {
+          "id" : "customIcon",
+          "title" : "自定义",
+          "value" : "customIcon"
+        }
+      ],
+      "performanceImpact" : {
+        "activation" : "onDemand",
+        "resources" : [
+          "bluetooth",
+          "inputSource",
+          "powerSampling",
+          "hardwareSampling"
+        ]
+      },
+      "storageKey" : "centerNoticeSources",
+      "title" : "状态变化时短暂显示",
+      "type" : "set",
+      "uiPath" : "设置 › 应用图标 › 中间图标 › 状态变化时短暂显示"
+    },
+    {
+      "accessPolicy" : {
+        "containsSensitiveInfo" : false,
         "developmentProfile" : true,
         "externalRead" : true,
         "externalWrite" : false,
@@ -4545,6 +4639,49 @@
       "title" : "悬停展开状态面板",
       "type" : "boolean",
       "uiPath" : "设置 › 状态面板 › 悬停展开"
+    },
+    {
+      "accessPolicy" : {
+        "containsSensitiveInfo" : false,
+        "developmentProfile" : false,
+        "externalRead" : true,
+        "externalWrite" : false,
+        "requiresConfirmation" : false,
+        "systemSideEffect" : false,
+        "transferable" : true,
+        "uiAccessible" : true
+      },
+      "category" : "panel",
+      "defaultValue" : 1,
+      "description" : "Personal 版 Clash 面板显示的策略组上限，全局模式的 GLOBAL 占用一个位置。",
+      "id" : "panel.clash.groupLimit",
+      "range" : {
+        "max" : 100,
+        "min" : 1
+      },
+      "storageKey" : "clashGroupLimit",
+      "title" : "最多显示的策略组",
+      "type" : "integer",
+      "uiPath" : "设置 › 状态面板 › Clash Verge"
+    },
+    {
+      "accessPolicy" : {
+        "containsSensitiveInfo" : true,
+        "developmentProfile" : false,
+        "externalRead" : false,
+        "externalWrite" : false,
+        "requiresConfirmation" : false,
+        "systemSideEffect" : false,
+        "transferable" : false,
+        "uiAccessible" : true
+      },
+      "category" : "panel",
+      "description" : "Personal 版按本机配置中的策略组名称排序，默认优先手动选择。",
+      "id" : "panel.clash.groupOrder",
+      "storageKey" : "clashGroupOrder",
+      "title" : "策略组顺序",
+      "type" : "orderedList",
+      "uiPath" : "设置 › 状态面板 › Clash Verge"
     },
     {
       "accessPolicy" : {

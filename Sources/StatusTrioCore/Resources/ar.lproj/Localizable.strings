@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "الإعدادات…";
 "menu.quit" = "إنهاء Status Trio";
@@ -59,6 +60,7 @@
 "settings.tab.panel" = "لوحة الحالة";
 "settings.tab.about" = "حول";
 "settings.menuBar.title" = "رمز شريط القوائم";
+"settings.appIcon.middleIcon.notices" = "عرض التغييرات لفترة قصيرة";
 "settings.appIcon.middleIcon.title" = "الأيقونة الوسطى";
 "settings.appIcon.middleIcon.source" = "الأيقونة الوسطى";
 "settings.appIcon.middleIcon.description" = "اختر ما تعرضه أيقونة الحالة في المنتصف. يُعرض مصدر واحد فقط في كل مرة.";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "متصل";
 "vpn.value.disconnected" = "غير متصل";
+"clash.rule" = "قواعد";
+"clash.global" = "عام";
+"clash.direct" = "مباشر";
+"clash.groupLimit" = "الحد الأقصى للمجموعات المعروضة";
+"clash.groups" = "مجموعات الوكيل";
+"clash.test" = "قياس التأخير";
+"clash.testAll" = "اختبار الكل";
+"clash.timeout" = "انتهت المهلة";
+"clash.connections" = "الاتصالات";
+"clash.rules" = "قواعد التوجيه";
+"clash.providers" = "مزودو الوكيل";
+"clash.update" = "تحديث";
+"clash.search" = "بحث";
+"clash.empty" = "لا نتائج";
+"clash.close" = "قطع الاتصال";
+"clash.unavailable" = "تعذر الوصول إلى Clash. أعد المحاولة.";
+"clash.failed" = "لم يتأكد التغيير. حدّث البيانات.";
+"clash.useVerge" = "بدّل في Clash Verge.";
+"clash.open" = "فتح Clash Verge";
+"clash.refresh" = "إعادة تحميل";
+"clash.builtIn" = "مدمج";
 "vpn.subtitle.systemProxy" = "وكيل النظام";
 "vpn.subtitle.connectedWithProxy" = "متصل · وكيل %@";
 "vpn.subtitle.proxyAutomatic" = "تكوين تلقائي";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "إظهار ”إجراءات سريعة“ في لوحة الحالة";
 "settings.keepAwake.showButton" = "إظهار في لوحة الحالة";
 "settings.keepAwake.showNamed" = "إظهار «%@» في لوحة الحالة";
+"settings.keepAwake.localAuthorization" = "يطلب macOS موافقة المسؤول عند كل تشغيل. يُستأنف الإسبات عند إيقاف الميزة أو إنهاء التطبيق.";
 "settings.keepAwake.helper" = "تفعيل المساعد المميز";
 "settings.keepAwake.helperReady" = "المساعد المميز جاهز.";
 "settings.keepAwake.helperHint" = "تشغيل «البقاء مستيقظًا عند إغلاق الغطاء» (أو التحكم في وضع الطاقة المنخفضة) يثبّت المساعد ويطلب الإذن تلقائيًا.";
@@ -1903,6 +1927,11 @@
 "settings.colors.primaryHint" = "اللون الأساسي: يتبع مظهر النظام — أبيض في الداكن وأسود في الفاتح.";
 
 "quickActions.personal.cleanKeyboard" = "تنظيف لوحة المفاتيح";
+"quickActions.personal.disableTouch" = "منع اللمس";
+"quickActions.personal.disableTouchHelp" = "يوقف لمس الشاشة المدمجة حتى النقر مجددًا أو السكون أو الخروج.";
+"quickActions.personal.logoLight" = "ضوء الشعار";
+"quickActions.personal.logoLightHelp" = "انقر لتشغيل ضوء الشعار أو إيقافه. انقر بزر الماوس الأيمن لضبط السطوع. ينطبق على جميع المستخدمين.";
+"quickActions.personal.unlock" = "فتح القفل";
 "quickActions.personal.cleanKeyboardHelp" = "احجب الكتابة. انقر على المربع مرة أخرى لإلغاء الحجب.";
 "quickActions.personal.permission" = "امنح إذن الوصول الشامل في إعدادات النظام ثم أعد المحاولة.";
 "quickActions.personal.interrupted" = "قاطع النظام هذا الإجراء.";

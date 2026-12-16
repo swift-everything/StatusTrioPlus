@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 
 /// The colour of the Bluetooth audio volume indicator.
@@ -15,6 +16,7 @@ enum BluetoothVolumeColorSelection: Equatable, Hashable, Sendable {
 
     /// The blue the old "use blue" switch drew, used to migrate installs that had
     /// it enabled onto the blue preset (sky, dark appearance).
+    static let personalBlue = Self.custom(.init(red: 0, green: 0.478, blue: 1, alpha: 1))
     static let legacyBlue = IconRGBA(red: 0.255, green: 0.6715, blue: 0.85, alpha: 1)
 
     var isAutomatic: Bool {

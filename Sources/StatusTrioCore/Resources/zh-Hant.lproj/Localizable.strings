@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "設定…";
 "menu.quit" = "結束 Status Trio";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "狀態面板";
 "settings.tab.about" = "關於";
 "settings.menuBar.title" = "選單列圖示";
+"settings.appIcon.middleIcon.notices" = "狀態變更時短暫顯示";
 "settings.appIcon.middleIcon.title" = "中間圖示";
 "settings.appIcon.middleIcon.source" = "中間圖示";
 "settings.appIcon.middleIcon.description" = "選擇狀態圖示中間位置顯示的內容。同一時間只顯示一個來源。";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "已連線";
 "vpn.value.disconnected" = "未連線";
+"clash.rule" = "規則";
+"clash.global" = "全域";
+"clash.direct" = "直連";
+"clash.groupLimit" = "最多顯示的策略群組";
+"clash.groups" = "策略群組";
+"clash.test" = "測試延遲";
+"clash.testAll" = "全部測速";
+"clash.timeout" = "逾時";
+"clash.connections" = "連線管理";
+"clash.rules" = "分流規則";
+"clash.providers" = "代理提供者";
+"clash.update" = "更新";
+"clash.search" = "搜尋";
+"clash.empty" = "沒有結果";
+"clash.close" = "中斷連線";
+"clash.unavailable" = "無法讀取 Clash，請重新整理。";
+"clash.failed" = "無法確認變更，請重新整理。";
+"clash.useVerge" = "請在 Clash Verge 中切換。";
+"clash.open" = "開啟 Clash Verge";
+"clash.refresh" = "重新整理";
+"clash.builtIn" = "內建";
 "vpn.subtitle.systemProxy" = "系統代理";
 "vpn.subtitle.connectedWithProxy" = "已連線 · 代理 %@";
 "vpn.subtitle.proxyAutomatic" = "自動設定";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "在狀態面板顯示「快捷操作」";
 "settings.keepAwake.showButton" = "在狀態面板顯示";
 "settings.keepAwake.showNamed" = "在狀態面板顯示「%@」";
+"settings.keepAwake.localAuthorization" = "每次開啟「闔蓋不睡眠」時，macOS 會要求管理員授權。關閉或退出應用程式時恢復睡眠。";
 "settings.keepAwake.helper" = "啟用特權輔助程式";
 "settings.keepAwake.helperReady" = "特權輔助程式已就緒。";
 "settings.keepAwake.helperHint" = "開啟「合蓋不睡眠」（或低耗電模式控制）後，會自動安裝並請求授權。";
@@ -1903,6 +1927,11 @@
 "settings.colors.primaryHint" = "主色：跟隨系統外觀，深色顯示白色，淺色顯示黑色。";
 
 "quickActions.personal.cleanKeyboard" = "清潔鍵盤";
+"quickActions.personal.disableTouch" = "停用觸控";
+"quickActions.personal.disableTouchHelp" = "暫停內建螢幕觸控，再按一下、睡眠或結束時恢復。";
+"quickActions.personal.logoLight" = "Logo 燈";
+"quickActions.personal.logoLightHelp" = "左鍵開關 Logo 燈，右鍵調整亮度。適用於所有使用者。";
+"quickActions.personal.unlock" = "解鎖";
 "quickActions.personal.cleanKeyboardHelp" = "封鎖一般鍵盤輸入，再點此方塊解除。";
 "quickActions.personal.permission" = "請在系統設定中授予輔助使用權限，然後重試。";
 "quickActions.personal.interrupted" = "操作已被系統中斷。";

@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 
 /// The concrete semantic catalog for Status Trio settings.
@@ -45,6 +46,11 @@ enum SettingsSemanticCatalog {
         transferable: false,
         externalRead: false,
         externalWrite: false
+    )
+
+    private static let transferableUI = SettingsAccessPolicy(
+        uiAccessible: true, developmentProfile: false, transferable: true,
+        externalRead: true, externalWrite: false
     )
 
     /// Described but not yet wired to a provider adapter: visible in the UI and
@@ -329,6 +335,25 @@ enum SettingsSemanticCatalog {
             d.uiPath = "设置 › 应用图标 › 硬件外环 › 内存压力颜色"
             d.storageKey = "hardwareRingConfigurationV1"
             d.accessPolicy = describedNotWritable
+        },
+        pref("icon.center.noticeSources", "状态变化时短暂显示", "icon", .set, "蓝牙设备连接、输入法切换、网络、电量、充电、自定义图标变化，或功耗达到 30 W、CPU 达到 80% 时临时显示。") { d in
+            d.uiPath = "设置 › 应用图标 › 中间图标 › 状态变化时短暂显示"
+            d.storageKey = "centerNoticeSources"
+            d.options = [
+                opt("network", "网络"), opt("bluetoothDevice", "蓝牙设备"),
+                opt("inputSource", "输入法"), opt("batteryPercentage", "电池"),
+                opt("power", "功耗"), opt("chargingStatus", "充电"),
+                opt("hardwareMetric", "硬件"), opt("customIcon", "自定义")
+            ]
+            d.accessPolicy = transferableUI
+            d.performanceImpact = SettingsPerformanceImpact(resources: ["bluetooth", "inputSource", "powerSampling", "hardwareSampling"], activation: .onDemand)
+        },
+        pref("icon.center.noticeSeconds", "提示时长", "icon", .integer, "临时图标的显示秒数，默认 3 秒。") { d in
+            d.uiPath = "设置 › 应用图标 › 中间图标 › 状态变化时短暂显示"
+            d.storageKey = "centerNoticeSeconds"
+            d.range = SettingsNumericRange(min: 1, max: 10)
+            d.defaultValue = n(3)
+            d.accessPolicy = transferableUI
         },
         pref("icon.center.source", "中间槽来源", "icon", .enumeration, "菜单栏与 Dock 共享的中间槽内容来源。") { d in
             d.uiPath = "设置 › 应用图标 › 中间来源"
@@ -1286,7 +1311,9 @@ enum SettingsSemanticCatalog {
             d.uiPath = "设置 › 蓝牙 › 排序"; d.storageKey = "bluetoothDeviceOrder"; d.accessPolicy = describedNotWritable
         },
         pref("bluetooth.volumeColor", "蓝牙音量颜色", "bluetooth", .taggedUnion, "蓝牙音量指示颜色（自动或自定义）。") { d in
-            d.uiPath = "设置 › 蓝牙 › 音量颜色"; d.storageKey = "bluetoothVolumeColor"; d.accessPolicy = describedNotWritable
+            d.uiPath = "设置 › 应用图标 › 中间图标 › 蓝牙音量颜色"
+            d.storageKey = "bluetoothVolumeColor"
+            d.accessPolicy = transferableUI
         },
         pref("bluetooth.nearbySelections", "附近蓝牙设备选择", "bluetooth", .orderedList, "附近蓝牙电量设备的显式选择（设备标识属敏感信息）。") { d in
             d.uiPath = "设置 › 蓝牙 › 附近设备"; d.storageKey = "nearbyBLEConsent.v1"; d.accessPolicy = sensitiveDescribed
@@ -1319,6 +1346,18 @@ enum SettingsSemanticCatalog {
         },
         pref("panel.levelSliderColor", "面板滑块颜色", "panel", .taggedUnion, "面板音量/亮度滑块的颜色（自动或自定义）。") { d in
             d.uiPath = "设置 › 状态面板 › 滑块颜色"; d.storageKey = "panelLevelSliderColor"; d.accessPolicy = describedNotWritable
+        },
+        pref("panel.clash.groupLimit", "最多显示的策略组", "panel", .integer, "Personal 版 Clash 面板显示的策略组上限，全局模式的 GLOBAL 占用一个位置。") { d in
+            d.uiPath = "设置 › 状态面板 › Clash Verge"
+            d.storageKey = "clashGroupLimit"
+            d.range = SettingsNumericRange(min: 1, max: 100)
+            d.defaultValue = n(1)
+            d.accessPolicy = transferableUI
+        },
+        pref("panel.clash.groupOrder", "策略组顺序", "panel", .orderedList, "Personal 版按本机配置中的策略组名称排序，默认优先手动选择。") { d in
+            d.uiPath = "设置 › 状态面板 › Clash Verge"
+            d.storageKey = "clashGroupOrder"
+            d.accessPolicy = sensitiveDescribed
         },
         pref("panel.sectionOrder", "面板模块顺序", "panel", .orderedList, "状态面板模块的显示顺序。") { d in
             d.uiPath = "设置 › 状态面板 › 模块顺序"; d.storageKey = "popupSectionOrder"; d.accessPolicy = describedNotWritable

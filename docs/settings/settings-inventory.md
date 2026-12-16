@@ -1,5 +1,7 @@
 # Settings Inventory & Coverage Baseline
 
+<!-- Modified by SwiftEverything for Status Trio Plus. -->
+
 > **Repository base**: `origin/main` @ `7c125bf87dd8`  
 > **Branch**: `feat/settings-semantic-infrastructure`  
 > **Phase**: 0 (inventory baseline). Coverage opens at the baseline below and is updated as the semantic registry lands.
@@ -518,3 +520,11 @@ publication: panel, menu bar and Dock redraw at most once per interval, while
 - 第一版只编辑主图标；实例颜色仍在实例编辑器里改。
 - 附带把监控页的指标颜色分组抽为共享视图 `HardwareMonitorColorGroup`，监控页与
   颜色页共用，避免两份实现。
+
+## Middle icon notices (Personal)
+
+The main icon stores independent sources in `centerNoticeSources` (Bluetooth connections and input changes in Personal, empty in other builds) and `centerNoticeSeconds` (1–10 seconds, default 3). The Bluetooth volume checkbox and palette share the existing transferable `bluetoothVolumeColor` preference with the footer. The one-time `personal.bluetoothTint.v1` migration flag stays local to Personal.
+
+## Clash Verge groups (Personal)
+
+In Settings → Status Panel → Clash Verge, `clashGroupLimit` (1–100, default 1) is transferable. Dragging the list saves `clashGroupOrder` locally. The order contains profile-specific group names and is excluded from export. The first group defaults to 手动选择 when available. Global mode reserves the first visible slot for GLOBAL. These preferences change the panel only.

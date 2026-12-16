@@ -1,3 +1,4 @@
+/* Modified by SwiftEverything for Status Trio Plus. */
 "menu.version" = "Status Trio %@";
 "menu.settings" = "Impostazioni…";
 "menu.quit" = "Esci da Status Trio";
@@ -76,6 +77,7 @@
 "settings.tab.panel" = "Pannello di stato";
 "settings.tab.about" = "Informazioni";
 "settings.menuBar.title" = "Icona della barra dei menu";
+"settings.appIcon.middleIcon.notices" = "Mostra brevemente le modifiche";
 "settings.appIcon.middleIcon.title" = "Icona centrale";
 "settings.appIcon.middleIcon.source" = "Icona centrale";
 "settings.appIcon.middleIcon.description" = "Scegli cosa mostra l’icona di stato al centro. Viene mostrata una sola sorgente alla volta.";
@@ -373,6 +375,27 @@
 "vpn.title.clashVergeTunnel" = "Clash Verge TUN";
 "vpn.value.connected" = "Connesso";
 "vpn.value.disconnected" = "Non connesso";
+"clash.rule" = "Regole";
+"clash.global" = "Globale";
+"clash.direct" = "Diretto";
+"clash.groupLimit" = "Numero massimo di gruppi visibili";
+"clash.groups" = "Gruppi di proxy";
+"clash.test" = "Misura latenza";
+"clash.testAll" = "Prova tutti";
+"clash.timeout" = "Scaduto";
+"clash.connections" = "Connessioni";
+"clash.rules" = "Regole";
+"clash.providers" = "Fornitori di proxy";
+"clash.update" = "Aggiorna";
+"clash.search" = "Cerca";
+"clash.empty" = "Nessun risultato";
+"clash.close" = "Chiudi connessione";
+"clash.unavailable" = "Clash non disponibile. Riprova.";
+"clash.failed" = "Modifica non confermata. Aggiorna.";
+"clash.useVerge" = "Cambia in Clash Verge.";
+"clash.open" = "Apri Clash Verge";
+"clash.refresh" = "Ricarica";
+"clash.builtIn" = "Integrato";
 "vpn.subtitle.systemProxy" = "Proxy di sistema";
 "vpn.subtitle.connectedWithProxy" = "Connesso · proxy %@";
 "vpn.subtitle.proxyAutomatic" = "Configurazione automatica";
@@ -498,6 +521,7 @@
 "settings.keepAwake.showInPanel" = "Mostra «Azioni rapide» nel pannello di stato";
 "settings.keepAwake.showButton" = "Mostra nel pannello di stato";
 "settings.keepAwake.showNamed" = "Mostra «%@» nel pannello di stato";
+"settings.keepAwake.localAuthorization" = "macOS richiede i permessi di amministratore a ogni attivazione. Disattiva la funzione o esci dall’app per ripristinare lo stop.";
 "settings.keepAwake.helper" = "Attiva l’helper con privilegi";
 "settings.keepAwake.helperReady" = "L’helper con privilegi è pronto.";
 "settings.keepAwake.helperHint" = "Attivare «Resta attivo a coperchio chiuso» (o il controllo Risparmio energetico) installa e richiede l’autorizzazione automaticamente.";
@@ -1903,6 +1927,11 @@
 "settings.colors.primaryHint" = "Colore principale: segue l'aspetto del sistema — bianco in scuro, nero in chiaro.";
 
 "quickActions.personal.cleanKeyboard" = "Pulisci tastiera";
+"quickActions.personal.disableTouch" = "No touch";
+"quickActions.personal.disableTouchHelp" = "Blocca il tocco sullo schermo integrato fino al prossimo clic, allo stop o alla chiusura.";
+"quickActions.personal.logoLight" = "Luce logo";
+"quickActions.personal.logoLightHelp" = "Fai clic per accendere o spegnere il logo. Fai clic destro per regolare la luminosità. Vale per tutti gli utenti.";
+"quickActions.personal.unlock" = "Sblocca";
 "quickActions.personal.cleanKeyboardHelp" = "Blocca la digitazione. Fai clic di nuovo sul riquadro per sbloccare.";
 "quickActions.personal.permission" = "Consenti l’accesso Accessibilità in Impostazioni di Sistema, poi riprova.";
 "quickActions.personal.interrupted" = "Il sistema ha interrotto l’azione.";

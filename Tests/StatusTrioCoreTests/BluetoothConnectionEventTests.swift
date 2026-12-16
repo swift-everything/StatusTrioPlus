@@ -1,3 +1,4 @@
+// Modified by SwiftEverything for Status Trio Plus.
 import Foundation
 import XCTest
 @testable import StatusTrioCore
@@ -6,6 +7,68 @@ import XCTest
 /// arrives once per device: several at a time must collapse into one read.
 @MainActor
 final class BluetoothConnectionEventTests: XCTestCase {
+    func testNewConnectionReplacesOnlyCenterWithPanelClosedAndRestoresOnDisconnect() async throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = SettingsStore(defaults: defaults, systemChargeLimit: { nil })
+        settings.connectionCenterSource = .network
+        settings.centerNoticeSources = [.bluetoothDevice]
+        settings.centerNoticeSeconds = 10
+        let rig = ConnectionBatteryRig()
+        let store = SystemStatusStore(
+            batteryMonitor: ConnectionEventBatteryMonitor(), wifiMonitor: ConnectionEventWiFiMonitor(),
+            volumeMonitor: ConnectionEventVolumeMonitor(), bluetoothDevices: rig.controller,
+            initialSnapshot: PresentationFixtures.snapshot()
+        )
+        let wiring = IconAirPodsDemandWiring(
+            settings: settings, bluetooth: rig.controller,
+            onBluetoothDemandChange: { store.setIconBluetoothDemand($0) }
+        )
+        let presentation = makeTestIconPresentation(store: store, settings: settings)
+        let notices = CenterChangeNotices()
+        presentation.start()
+        notices.start(settings: settings, store: store, input: InputSourceController(), presentation: presentation)
+        wiring.start()
+        defer {
+            notices.stop()
+            wiring.stop()
+            rig.sleeper.releaseAll()
+            presentation.stop()
+            store.stop()
+        }
+        await waitUntil { rig.worker.readCount == 1 }
+        guard rig.worker.readCount == 1 else { return }
+        rig.worker.completeNext(name: "AirPods Pro", connected: false)
+        await waitUntil { rig.controller.hasLoadedDevices && rig.events.isRunning }
+        XCTAssertNil(notices.active)
+        let normal = presentation.output.scene
+        for (index, connected) in [true, false].enumerated() {
+            rig.events.emit()
+            _ = await rig.sleeper.waitForCallCount(index + 1, timeout: .seconds(1))
+            rig.sleeper.releaseAll()
+            await waitUntil { rig.worker.readCount == index + 2 }
+            guard rig.worker.readCount == index + 2 else { return }
+            rig.worker.completeNext(name: "AirPods Pro", connected: connected)
+            await waitUntil { rig.controller.devices.first?.isConnected == connected }
+            if connected {
+                XCTAssertEqual(notices.active, .bluetoothDevice)
+                let device = try XCTUnwrap(rig.controller.devices.first)
+                guard case .symbol(let symbol) = presentation.output.scene.center else {
+                    return XCTFail("Missing Bluetooth device glyph")
+                }
+                XCTAssertEqual(symbol.source, .symbol(name: BluetoothDeviceRowIcon.symbolName(for: device),
+                                                       variableValue: nil, fallback: "dot.radiowaves.left.and.right"))
+                XCTAssertEqual(presentation.output.scene.footer, normal.footer)
+                XCTAssertEqual(presentation.output.scene.outerRing, normal.outerRing)
+            } else {
+                XCTAssertNil(notices.active)
+                XCTAssertEqual(presentation.output.scene, normal)
+            }
+        }
+        XCTAssertEqual(rig.battery.readCount, 0)
+    }
+
     func testConnectEventsCoalesceIntoOneDebouncedRefresh() async {
         let reader = CountingBluetoothDeviceReader()
         let events = FakeBluetoothConnectionEventMonitor(isAvailable: true)
@@ -308,12 +371,12 @@ final class BluetoothConnectionEventTests: XCTestCase {
         monitor.handleDeviceDisconnected(identity: "AA:BB:CC:DD:EE:04")
     }
 
-    private func waitUntil(_ condition: () -> Bool) async {
+    private func waitUntil(file: StaticString = #filePath, line: UInt = #line, _ condition: () -> Bool) async {
         for _ in 0..<1_000 {
             if condition() { return }
             try? await Task.sleep(for: .milliseconds(2))
         }
-        XCTFail("Timed out waiting for the Bluetooth controller")
+        XCTFail("Timed out waiting for the Bluetooth controller", file: file, line: line)
     }
 
     /// Let the MainActor jobs a callback dispatched run, without a wall-clock
@@ -356,10 +419,10 @@ private final class ConnectionSnapshotReader: BluetoothPairedDeviceReading, @unc
     func read(completion: @escaping @Sendable (BluetoothWorkerResult) -> Void) {
         lock.withLock { count += 1; completions.append(completion) }
     }
-    func completeNext(name: String) {
+    func completeNext(name: String, connected: Bool = true) {
         let callback = lock.withLock { completions.removeFirst() }
         callback(.success([BluetoothDevice(id: "11:22:33:44:55:66", name: name, kind: .audio,
-                                            isConnected: true, vendorID: 76, productID: 8207)]))
+                                            isConnected: connected, vendorID: 76, productID: 8207)]))
     }
 }
 
